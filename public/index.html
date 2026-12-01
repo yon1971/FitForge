@@ -429,6 +429,12 @@ button.ver{border-bottom:1px dotted rgba(255,255,255,.25)}
 .ordopt b{font-size:14.5px}.ordopt small{font-size:12px;color:var(--mute);line-height:1.35}
 .ordopt .seq{margin-top:6px;font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap;color:#9aa3b3}
 .ordopt.on{border-color:var(--acc);background:rgba(200,255,46,.08)}.ordopt.on b,.ordopt.on .seq{color:var(--acc)}
+.snd-list{display:grid;gap:14px}
+.ws-h{margin:18px 0 10px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.auto-rep{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;color:#c7cdd8}.auto-rep[hidden]{display:none}
+.auto-rep .seg{grid-template-columns:repeat(4,1fr);margin:0;min-width:190px}
+.p-auto{margin-top:22px;width:min(320px,86%)}.p-auto .pa-t{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--acc);margin-bottom:8px}
+.stage.auto{cursor:default}.p-tap[hidden]{display:none}.p-auto .sbar i{background:var(--acc)}
 .switch-row{display:flex;align-items:center;gap:12px;cursor:pointer}
 .switch-row .tx{flex:1}.switch-row .tx b{display:block;font-size:15px}.switch-row .tx small{color:var(--mute);font-size:12.5px}
 .sw{width:50px;height:30px;border-radius:15px;background:#2d3440;position:relative;flex:none;transition:background .2s}
@@ -914,7 +920,7 @@ function howTo(id){const e=EXM[id];if(!e)return;if(e.custom)return howToCustom(e
   try{Api&&Api.event&&Api.event('howto_open',{ex:id})}catch(_){}}
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-how]');if(!h)return;e.preventDefault();e.stopPropagation();howTo(h.dataset.how)},true);
 let toastT;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
-const ICON={
+const ICON={snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="#121600"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
@@ -1054,6 +1060,8 @@ Object.assign(I18N.he,{"Paused": "מושהה", "All timers are stopped. Take you
 Object.assign(I18N.he,{"Notifications": "התראות", "Notifications on this device": "התראות במכשיר הזה", "Lock screen and smartwatch": "מסך הנעילה ושעון חכם", "Time's up": "נגמר הזמן", "Time's up!": "נגמר הזמן!", "When a timed exercise reaches its time": "כשתרגיל עם זמן מגיע לזמן שלו", "Rest over": "המנוחה נגמרה", "When rest ends, with what's next": "כשהמנוחה נגמרת, עם מה שבא אחר כך", "Send a test notification": "שליחת התראת ניסיון", "Get a buzz on your wrist during workouts — when a timed exercise is done and when rest is over. On iPhone they also appear on a paired Apple Watch while the phone is locked.": "קבלו רטט על פרק היד בזמן האימון — כשתרגיל עם זמן מסתיים וכשהמנוחה נגמרת. באייפון ההתראות מופיעות גם ב־Apple Watch המחובר כשהטלפון נעול.", "Sent only during a workout, when the app is in the background or the phone is locked. Each device is turned on separately.": "נשלחות רק בזמן אימון, כשהאפליקציה ברקע או שהטלפון נעול. מפעילים בכל מכשיר בנפרד.", "Done": "סיום", "On iPhone, notifications only work in the FitForge app on your Home Screen. Open FitForge from its Home Screen icon (Safari → Share → Add to Home Screen), then turn them on here.": "באייפון התראות עובדות רק באפליקציית FitForge שבמסך הבית. פתחו את FitForge מהאייקון במסך הבית (ספארי ← שיתוף ← הוספה למסך הבית), ואז הפעילו אותן כאן.", "This browser doesn't support notifications.": "הדפדפן הזה לא תומך בהתראות.", "Notifications are blocked. Allow them for FitForge in your phone settings, then try again.": "ההתראות חסומות. אפשרו אותן ל־FitForge בהגדרות הטלפון ונסו שוב.", "Notifications turned off": "ההתראות כובו", "Notifications turned on": "ההתראות הופעלו", "Test sent — lock your phone to see it on your watch": "נשלחה התראת ניסיון — נעלו את הטלפון כדי לראות אותה בשעון", "{x} — tap done when you finish.": "{x} — הקישו על סיום כשאתם מסיימים.", "Next: {x} · set {s} · {d}": "הבא: {x} · סט {s} · {d}", "sec": "שנ׳", "reps": "חזרות"});
 Object.assign(I18N.he,{"Front": "מלפנים", "Back": "מאחור", "Muscles worked": "שרירים שעובדים", "Main": "עיקרי", "Also works": "עובד גם על", "Timed": "לפי זמן", "Next": "הבא", "Last set of the workout": "הסט האחרון באימון", "Up next": "הבא בתור", "new exercise": "תרגיל חדש", "round {n}": "סבב {n}", "Round {a} of {b}": "סבב {a} מתוך {b}", "Set {a} of {b}": "סט {a} מתוך {b}"});
 Object.assign(I18N.he,{"Yoga": "יוגה", "Calisthenics": "קליסטניקס", "Poses for strength, balance and flexibility": "תנוחות לכוח, שיווי משקל וגמישות", "Bodyweight training — push, pull, legs, core and skills": "אימון במשקל גוף — דחיפה, משיכה, רגליים, בטן ומיומנויות", "Poses are held for a set time. For one-sided poses, do the set on each side.": "מחזיקים כל תנוחה לזמן קבוע. בתנוחות של צד אחד, עשו את הסט בכל צד.", "Standing poses": "תנוחות עמידה", "Balance": "שיווי משקל", "Floor poses": "תנוחות על הרצפה", "Push": "דחיפה", "Pull": "משיכה", "Legs": "רגליים", "Core": "בטן ומרכז", "Full body": "כל הגוף", "Skills": "מיומנויות", "Or browse by style": "או לפי סגנון", "🧘 Yoga": "🧘 יוגה", "🤸 Calisthenics": "🤸 קליסטניקס", "Downward-Facing Dog": "כלב מביט מטה", "Cobra Pose": "תנוחת הקוברה", "Warrior I": "לוחם 1", "Warrior II": "לוחם 2", "Triangle Pose": "תנוחת המשולש", "Tree Pose": "תנוחת העץ", "Chair Pose": "תנוחת הכיסא", "Boat Pose": "תנוחת הסירה", "Crescent Lunge": "מכרע סהר", "Chaturanga": "צ׳טורנגה", "Child's Pose": "תנוחת התינוק", "Cat-Cow": "חתול-פרה", "Pigeon Pose": "תנוחת היונה", "Seated Forward Fold": "כפיפה קדימה בישיבה", "Bridge Pose": "תנוחת הגשר", "Burpees": "ברפיז", "Pistol Squat": "סקוואט פיסטול", "L-Sit": "ישיבת L", "Wall Handstand Hold": "עמידת ידיים ליד קיר", "Hanging Knee Raise": "הרמת ברכיים בתלייה"});
+Object.assign(I18N.he,{"Sounds":"צלילים","Exercise start":"תחילת תרגיל","A rising “go” chime when each set begins":"צליל „יאללה” עולה בתחילת כל סט","Exercise end":"סוף תרגיל","A falling chime when the set’s time is up or you finish it":"צליל יורד כשזמן הסט נגמר או כשמסיימים אותו","Rest countdown":"ספירה לאחור במנוחה","A tick every second while you rest, higher beeps for the last 3":"תקתוק בכל שנייה של המנוחה, וצפצופים גבוהים ב־3 האחרונות"});
+Object.assign(I18N.he,{"Workout settings":"הגדרות אימון","Moving on":"מעבר בין תרגילים","Auto-advance":"מעבר אוטומטי","Sets end by themselves and the rest and next exercise start automatically — no tapping":"הסטים מסתיימים לבד, והמנוחה והתרגיל הבא מתחילים אוטומטית — בלי הקשות","Seconds per rep":"שניות לכל חזרה","Auto":"אוטומטי"});
 I18P.he.unshift([/^If there's an account for (.+), we've sent it a code\. Enter it below with your new password\.$/,'אם יש חשבון עבור $1, שלחנו אליו קוד. הזינו אותו למטה יחד עם הסיסמה החדשה.'],[/^Your reset code is (\d+)$/,'קוד האיפוס שלכם הוא $1']);
 I18P.he.unshift(
  [/^Last time: (.+)$/,(m,x)=>'בפעם הקודמת: '+x.replace(/ kg/g,' ק״ג')],
@@ -1678,9 +1686,9 @@ $('#h-admin').addEventListener('click',()=>openAdmin());
 function planMenu(id){const p=ws.plans.find(x=>x.id===id);if(!p)return;
   sheet(`<h3 data-notr>${esc(p.name)}</h3><p>${p.items.length} exercises · ~${Math.max(1,Math.round(planEst(p)/60))} min</p><div class="menu">
    <button data-a="start">${ICON.play.replace('#121600','currentColor')}Start workout</button><button data-a="edit">${ICON.edit}Edit plan</button>
-   <button data-a="hist">${ICON.clock}History &amp; times</button><button data-a="share">${SIC.share}${p.shared?'Stop sharing':'Share with everyone'}</button><button class="red" data-a="del">${ICON.trash}Delete plan</button></div>`,(el,close)=>{
+   <button data-a="hist">${ICON.clock}History &amp; times</button><button data-a="snd">${ICON.snd}Workout settings</button><button data-a="share">${SIC.share}${p.shared?'Stop sharing':'Share with everyone'}</button><button class="red" data-a="del">${ICON.trash}Delete plan</button></div>`,(el,close)=>{
    el.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;close();
-     if(a==='start')startWorkout(id);if(a==='edit')openBuilder(p);if(a==='hist')historySheet(p);if(a==='share')togglePlanShare(id);
+     if(a==='start')startWorkout(id);if(a==='edit')openBuilder(p);if(a==='hist')historySheet(p);if(a==='snd')soundSheet(p);if(a==='share')togglePlanShare(id);
      if(a==='del'&&await confirmBox('Delete this plan?',`"${p.name}" and its workout history will be removed.`,'Delete',true)){if(p.shared)unpublishShared(p).catch(()=>{});ws.plans=ws.plans.filter(x=>x.id!==id);ws.sessions=ws.sessions.filter(s=>s.planId!==id);saveWS();Api.event('plan_deleted');renderHome();toast('Plan deleted')}})})}
 function historySheet(p){const ss=ws.sessions.filter(s=>s.planId===p.id).sort((a,b)=>b.at-a.at);const best=ss.length?Math.min(...ss.map(s=>s.dur)):0;
   sheet(`<h3 data-notr>${esc(p.name)}</h3><p>${ss.length?`${ss.length} completed workout${ss.length>1?'s':''} · best ${fmt(best)}`:'No completed workouts yet.'}</p>
@@ -1817,6 +1825,8 @@ function renderReview(){const p=Bd.plan;
      <div class="ordgrid"><button class="ordopt ${p.mode!=='circuit'?'on':''}" data-mode="straight"><b>One exercise at a time</b><small>All sets of exercise 1, then all sets of exercise 2…</small><span class="seq">AAA → BBB → CCC</span></button>
      <button class="ordopt ${p.mode==='circuit'?'on':''}" data-mode="circuit"><b>Circuit (rounds)</b><small>One set of every exercise per round, then repeat</small><span class="seq">ABC → ABC → ABC</span></button></div></div>
    <div class="rv-sec" id="rv-str">${stretchSection(p)}</div>
+   <div class="rv-sec" id="rv-auto"><h4>Moving on</h4>${autoRows(p)}</div>
+   <div class="rv-sec" id="rv-snd"><h4>Sounds</h4>${sndRows(p)}</div>
    <div class="rv-sec"><div class="switch-row" data-a="share"><div class="tx"><b>Share with everyone</b><small>Show this plan on the Shared plans page so other users can view it and add it. Shown with your name (${esc(me.name)}).</small></div><div class="sw ${p.shared?'on':''}"></div></div></div>`}
 $('#b-review').addEventListener('click',e=>{
   const sm=e.target.closest('[data-smode]'),sn=e.target.closest('[data-smin]'),ssw=e.target.closest('[data-sswap]'),srm=e.target.closest('[data-srm]'),srs=e.target.closest('[data-sreset]');
@@ -1830,6 +1840,8 @@ $('#b-review').addEventListener('click',e=>{
       const alts=STR.filter(x=>x.k===k&&!used.has(x.id)&&!(x.avoid||[]).some(a=>bad.has(a))).map(x=>({x,s:x.m.filter(m=>mus.has(m)).length})).sort((a,b)=>b.s-a.s);
       if(alts.length){const x=alts[0].x;list[+i]={id:x.id,secs:x.secs};st.auto=false;toast('Swapped for '+x.n)}else toast('No other moves to swap in')}
     $('#rv-str').innerHTML=stretchSection(Bd.plan);return}
+  if(autoClick(Bd.plan,e,$('#rv-auto'))){Bd.dirty=true;return}
+  const sr=e.target.closest('[data-snd]');if(sr){toggleSnd(Bd.plan,sr);Bd.dirty=true;return}
   const sw=e.target.closest('[data-a=share]');if(sw){Bd.plan.shared=!Bd.plan.shared;Bd.dirty=true;sw.querySelector('.sw').classList.toggle('on',!!Bd.plan.shared);return}
   const t=e.target.closest('button');if(!t)return;const it=Bd.plan.items,d=t.dataset;
   if(d.a==='more'){Bd.muscle=null;return setStep('body')}
@@ -1844,7 +1856,28 @@ $('#b-review').addEventListener('click',e=>{
 /* ================= PLAYER ================= */
 let P=null,tickT=null,actx=null,wake=null;
 function ensureAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-function beep(f=880,d=.14,v=.25){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
+function beep(f=880,d=.14,v=.25,ty='sine'){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ty;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
+/* per-plan sounds: plan.sound = {start,end,tick}; missing = on */
+const SND=[['start','Exercise start','A rising “go” chime when each set begins'],['end','Exercise end','A falling chime when the set’s time is up or you finish it'],['tick','Rest countdown','A tick every second while you rest, higher beeps for the last 3']];
+const sndOn=(k,p)=>{const s=(p||(P&&P.plan))?.sound;return!s||s[k]!==false};
+const SFX={start(){beep(660,.12,.3,'triangle');setTimeout(()=>beep(990,.24,.32,'triangle'),120)},
+  end(){beep(1175,.16,.28,'triangle');setTimeout(()=>beep(880,.16,.28,'triangle'),150);setTimeout(()=>beep(587,.32,.3,'triangle'),300)},
+  tick(last){if(last)beep(880,.11,.22);else beep(1600,.03,.09,'square')}};
+const sfx=(k,...a)=>{if(sndOn(k))SFX[k](...a)};
+/* auto-advance: plan.auto = {on, rep: seconds per rep} */
+const autoOn=p=>!!(p||(P&&P.plan))?.auto?.on;
+const autoRep=p=>((p||(P&&P.plan))?.auto?.rep)||3;
+const workTarget=()=>{const it=P.items[P.i],c=curFor();return it.time?((P.cur&&P.curK===P.k?P.cur.secs:0)||it.secs):Math.max(5,c.reps*autoRep())};
+const autoRows=p=>`<div class="switch-row" data-auto="1"><div class="tx"><b>Auto-advance</b><small>Sets end by themselves and the rest and next exercise start automatically — no tapping</small></div><div class="sw ${autoOn(p)?'on':''}"></div></div>
+  <div class="auto-rep" ${autoOn(p)?'':'hidden'}><span>Seconds per rep</span><div class="seg sm">${[2,3,4,5].map(n=>`<button data-arep="${n}" class="${autoRep(p)===n?'on':''}">${n}</button>`).join('')}</div></div>`;
+function autoClick(p,e,root){const sw=e.target.closest('[data-auto]'),r=e.target.closest('[data-arep]');if(!sw&&!r)return false;
+  p.auto={on:autoOn(p),rep:autoRep(p)};if(sw)p.auto.on=!p.auto.on;if(r)p.auto.rep=+r.dataset.arep;
+  root.querySelector('[data-auto] .sw').classList.toggle('on',p.auto.on);root.querySelector('.auto-rep').hidden=!p.auto.on;
+  root.querySelectorAll('[data-arep]').forEach(b=>b.classList.toggle('on',+b.dataset.arep===p.auto.rep));return true}
+const sndRows=p=>`<div class="snd-list">${SND.map(([k,n,d])=>`<div class="switch-row" data-snd="${k}"><div class="tx"><b>${n}</b><small>${d}</small></div><div class="sw ${sndOn(k,p)?'on':''}"></div></div>`).join('')}</div>`;
+function toggleSnd(p,row){const k=row.dataset.snd,on=!sndOn(k,p);p.sound={start:sndOn('start',p),end:sndOn('end',p),tick:sndOn('tick',p),[k]:on};row.querySelector('.sw').classList.toggle('on',on);
+  if(on){ensureAudio();SFX[k](false)}}
+function soundSheet(p){sheet(`<h3>Workout settings</h3><p><span data-notr>${esc(p.name)}</span></p><h4 class="ws-h">Moving on</h4>${autoRows(p)}<h4 class="ws-h">Sounds</h4>${sndRows(p)}`,el=>el.addEventListener('click',e=>{if(autoClick(p,e,el)){saveWS();return}const r=e.target.closest('[data-snd]');if(!r)return;toggleSnd(p,r);saveWS()}))}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 async function lockWake(){try{if('wakeLock'in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function buildSteps(plan){const st=[],its=plan.items;
@@ -1857,11 +1890,11 @@ function startWorkout(id){const plan=ws.plans.find(p=>p.id===id);if(!plan||!plan
   const steps=buildSteps(plan),sr=planStretch(plan);
   P={plan,items:plan.items,steps,warm:sr.warm,cool:sr.cool,log:[],sug:Object.fromEntries([...plan.items].reverse().map(it=>[it.exId,suggestFor(it)])),si:0,k:0,circuit:plan.mode==='circuit',rounds:Math.max(...plan.items.map(i=>i.sets)),i:0,set:1,phase:'work',startAt:Date.now(),workStart:Date.now(),workStartAt:null,workEndAt:null,restEnd:0,restTotal:0,done:0,total:plan.items.reduce((a,i)=>a+i.sets,0),beeped:{}};
   Api.event('workout_start',{planId:plan.id});show('s-player');clearInterval(tickT);tickT=setInterval(tick,200);lockWake();
-  if(P.warm.length){P.phase='warm';startStretch()}else{P.workStartAt=Date.now();renderPlayer()}}
+  if(P.warm.length){P.phase='warm';startStretch()}else{P.workStartAt=Date.now();renderPlayer();sfx('start')}}
 function stretchList(){return P.phase==='warm'?P.warm:P.cool}
 function startStretch(){const r=stretchList()[P.si],x=STRM[r.id];P.sideN=x.side?1:0;P.sTotal=r.secs;P.sEnd=Date.now()+r.secs*1000;P.paused=null;P.beeped={};renderPlayer()}
 function nextStretch(){P.si++;if(P.si<stretchList().length)return startStretch();
-  if(P.phase==='warm'){P.phase='work';P.workStartAt=Date.now();P.k=0;P.i=P.steps[0].i;P.set=P.steps[0].set;P.workStart=Date.now();P.beeped={};beep(988,.25);renderPlayer()}
+  if(P.phase==='warm'){P.phase='work';P.workStartAt=Date.now();P.k=0;P.i=P.steps[0].i;P.set=P.steps[0].set;P.workStart=Date.now();P.beeped={};sfx('start');renderPlayer()}
   else finishWorkout()}
 function beginCool(){P.workEndAt=Date.now();if(!P.cool.length)return finishWorkout();P.phase='cool';P.si=0;startStretch()}
 function nextPos(){const n=P.steps[P.k+1];return n?{...n,k:P.k+1}:null}
@@ -1886,14 +1919,14 @@ function _renderPlayer(){const it=P.items[P.i],ex=EXM[it.exId],el=$('#s-player')
       <button class="btn ghost sm" data-act="${warm?'skipwarm':'finishcool'}" style="margin-top:6px">${warm?'Skip warm-up':'Finish workout'}</button></div>`;
     return}
   if(P.phase==='work'){
-    el.innerHTML=top+`<div class="stage work" data-act="tap" id="p-stage">
+    el.innerHTML=top+`<div class="stage work${autoOn()?' auto':''}" data-act="tap" id="p-stage">
       <div class="p-figw"><div class="p-fig">${fig(ex.t,ex.eq,{m:ex.m,dur:1.8})}</div><button class="how-btn" data-how="${ex.id}"><span class="ii">i</span>How to</button></div>
       <h1 class="p-name">${esc(ex.n)}</h1>
       <div class="p-mus">${muscleMap(ex.m,{sm:1})}${muscleChips(ex.m)}</div>
       <div class="p-set">${P.circuit?`ROUND <b>${P.set}</b> / ${P.rounds}`:`SET <b>${P.set}</b> / ${it.sets}`}</div>${P.circuit?`<div class="mute" style="font-size:13px;margin-top:2px">Exercise ${P.i+1} of ${P.items.length} in this round</div>`:''}
       <div class="p-target">${it.time?`<span id="p-tt">0:00</span><small> / ${fmt(curFor().secs)}</small>`:`${curFor().reps}<small> REPS</small>`}</div>
       ${weightAdj(it)}${suggestLine(it)}${(c=>c?`<div class="cheer" data-notr>${c}</div>`:'')(workCheer(it))}
-      <div class="p-tap"><span class="tap-ring"></span><span id="p-taptxt">${it.time?'Tap anywhere when you finish the set':(isTouch()?'Tap the screen':'Click anywhere')+' when you finish the set'}</span></div>
+      ${autoOn()?`<div class="p-auto"><div class="pa-t"><span>⏩ ${t('Auto')}</span><span id="p-auto-t">${fmt(workTarget())}</span></div><div class="sbar"><i id="p-abar"></i></div></div>`:''}<div class="p-tap" ${autoOn()?'hidden':''}><span class="tap-ring"></span><span id="p-taptxt">${it.time?'Tap anywhere when you finish the set':(isTouch()?'Tap the screen':'Click anywhere')+' when you finish the set'}</span></div>
       ${(()=>{const n=nextPos();if(!n)return`<div class="p-next">🏁 ${t('Last set of the workout')}</div>`;const ni=P.items[n.i],ne=EXM[ni.exId];return`<div class="p-next"><span>${t('Next')}:</span><span class="t">${fig(ne.t,ne.eq,{m:ne.m,anim:false})}</span><b ${ne.custom?'data-notr':''}>${esc(ne.n)}</b><span class="mute">· ${ni.time?ni.secs+' '+t('sec'):ni.reps+' '+t('reps')}</span></div>`})()}</div>`;
   }else{const n=nextPos(),nit=P.items[n.i],nex=EXM[nit.exId];
     el.innerHTML=top+`<div class="stage rest">
@@ -1914,21 +1947,24 @@ function tick(){if(!P||P.hold)return;const now=Date.now();const c=$('#p-clock');
     if(rem<=0){if(P.sideN===1){P.sideN=2;P.sEnd=now+P.sTotal*1000;beep(880,.2);buzz(150);const sd=$('#p-side');if(sd){sd.textContent='Switch sides → Right side';sd.classList.add('flash');setTimeout(()=>{sd.textContent='Right side';sd.classList.remove('flash')},1600)}}
       else{beep(988,.2);nextStretch()}}
     return}
+  if(P.phase==='work'&&autoOn()){const it=P.items[P.i],tg=workTarget(),el=(now-P.workStart)/1000,tt=$('#p-tt');if(tt&&it.time)tt.textContent=fmt(Math.min(el,tg));
+    const ab=$('#p-abar'),at=$('#p-auto-t');if(ab)ab.style.width=Math.min(100,100*el/tg)+'%';if(at)at.textContent=fmt(Math.max(0,tg-el));
+    if(el>=tg&&!P.beeped.w){P.beeped.w=1;sfx('end');buzz([200,80,200]);completeSet(P.workStart+tg*1000)}return}
   if(P.phase==='work'){const it=P.items[P.i];if(it.time){const tg=(P.cur&&P.curK===P.k?P.cur.secs:0)||it.secs,el=(now-P.workStart)/1000,tt=$('#p-tt');if(tt)tt.textContent=fmt(el);
-      if(el>=tg&&!P.beeped.w){P.beeped.w=1;beep(1046,.35);buzz([200,80,200]);$('#p-stage')?.classList.add('timeup');const tx=$('#p-taptxt');if(tx)tx.textContent='Time! Tap to continue'}}}
+      if(el>=tg&&!P.beeped.w){P.beeped.w=1;sfx('end');buzz([200,80,200]);$('#p-stage')?.classList.add('timeup');const tx=$('#p-taptxt');if(tx)tx.textContent='Time! Tap to continue'}}}
   else{const rem=(P.restEnd-now)/1000,r=$('#p-rest'),rg=$('#p-rg');
     if(r)r.textContent=Math.max(0,Math.ceil(rem));if(rg)rg.style.strokeDashoffset=String(100*(1-Math.max(0,rem)/P.restTotal));
     $('#p-ring')?.classList.toggle('low',rem<=5);
-    const s=Math.ceil(rem);if(s<=3&&s>0&&!P.beeped['r'+s]){P.beeped['r'+s]=1;beep(660,.1)}
-    if(rem<=0){beep(988,.3);buzz(300);const late=now-P.restEnd;goWork(nextPos());if(late>1500&&late<300000)P.workStart=P.restEnd}}}
-function goWork(n){P.k=n.k;P.i=n.i;P.set=n.set;P.phase='work';P.workStart=Date.now();P.beeped={};renderPlayer()}
-function completeSet(){logSet();P.done++;const n=nextPos();if(!n)return beginCool();const it=P.items[P.i];
-  if(it.rest>0){P.phase='rest';P.restTotal=it.rest;P.restEnd=Date.now()+it.rest*1000;P.beeped={};renderPlayer()}else goWork(n)}
+    const s=Math.ceil(rem);if(s>0&&s!==P.lastTick){P.lastTick=s;if(s<P.restTotal||s<=3)sfx('tick',s<=3)}
+    if(rem<=0){buzz(300);const late=now-P.restEnd;goWork(nextPos());if(late>1500&&late<300000)P.workStart=P.restEnd}}}
+function goWork(n){P.k=n.k;P.i=n.i;P.set=n.set;P.phase='work';P.workStart=Date.now();P.beeped={};sfx('start');renderPlayer()}
+function completeSet(endAt){logSet(endAt);P.done++;const n=nextPos();if(!n)return beginCool();const it=P.items[P.i];
+  if(it.rest>0){P.phase='rest';P.restTotal=it.rest;P.restEnd=(endAt||Date.now())+it.rest*1000;P.beeped={};P.lastTick=it.rest;renderPlayer()}else goWork(n)}
 $('#s-player').addEventListener('click',async e=>{ensureAudio();const a=e.target.closest('[data-act]');if(!a||!P)return;const act=a.dataset.act;
   if(act==='hold'){holdWorkout();return}if(act==='resume'){resumeWorkout();return}if(P.hold&&act!=='quit')return;
   if(act==='w-'||act==='w+'){const c=curFor(),inc=wInc(EXM[P.items[P.i].exId]);c.weight=r1kg(Math.max(0,c.weight+(act==='w+'?inc:-inc)));const w=$('#p-w');if(w)w.textContent=c.weight;return}
   if(act.startsWith('lg-')){logAct(act);return}
-  if(act==='tap'&&P.phase==='work'){beep(520,.06,.15);completeSet()}
+  if(act==='tap'&&P.phase==='work'&&!autoOn()){if(!P.beeped.w)sfx('end');completeSet()}
   if(act==='skip')goWork(nextPos());
   if(act==='plus'){P.restEnd+=10000;P.restTotal+=10}
   if(act==='minus'){P.restEnd-=10000;if(P.restEnd<=Date.now())goWork(nextPos())}
@@ -2108,8 +2144,10 @@ const muscleChips=(m)=>`<div class="chips mchips">${(m||[]).map((x,i)=>`<span cl
 function musclePanel(m){return`<div class="mpanel">${muscleMap(m)}<div class="mp-t"><div class="eyebrow">${t('Muscles worked')}</div>${muscleChips(m)}<div class="mp-key"><span><i class="k1"></i>${t('Main')}</span><span><i class="k2"></i>${t('Also works')}</span></div></div></div>`}
 
 /* ================= VERSION & WHAT'S NEW ================= */
-const APP_VERSION='2.7.0';
+const APP_VERSION='2.8.0';
 const CHANGELOG=[
+ {v:'2.8.0',d:'2026-12-01',en:['Workout sounds: a rising chime when each set starts, a falling chime when it ends, and a tick every second of rest (higher beeps for the last 3)','Turn each sound on or off per plan — in the plan editor or the plan’s ⋯ menu → Workout settings','New Auto-advance option per plan: sets end by themselves (timed sets at their time, rep sets after 2–5 seconds per rep), then the rest and the next exercise start with no tapping'],
+  he:['צלילי אימון: צליל עולה בתחילת כל סט, צליל יורד בסופו, ותקתוק בכל שנייה של המנוחה (צפצופים גבוהים ב־3 האחרונות)','אפשר להפעיל או לכבות כל צליל בכל תוכנית — בעורך התוכנית או בתפריט ⋯ של התוכנית ← הגדרות אימון','אפשרות חדשה למעבר אוטומטי בכל תוכנית: הסטים מסתיימים לבד (סטים לפי זמן בסוף הזמן, סטים של חזרות אחרי 2–5 שניות לכל חזרה), ואז המנוחה והתרגיל הבא מתחילים בלי הקשות']},
  {v:'2.7.0',d:'2026-11-28',en:['More realistic 3D body on the muscle screen: one smooth, sculpted figure with real proportions, defined muscles (chest, six-pack, deltoids, quads, calves…) and studio lighting','The muscle you pick glows with a soft edge, and tapping works just like before'],
   he:['גוף תלת־ממדי מציאותי יותר במסך השרירים: דמות אחת חלקה ומפוסלת עם פרופורציות אמיתיות, שרירים מוגדרים (חזה, קוביות בבטן, כתפיים, ארבע ראשי, שוקיים…) ותאורת סטודיו','השריר שבוחרים זוהר עם קצוות רכים, והבחירה בהקשה עובדת כמו קודם']},
  {v:'2.6.0',d:'2026-11-28',en:['New 🧘 Yoga category: 15 poses (Downward Dog, Warrior I & II, Tree, Triangle, Cobra, Pigeon and more) with animations and instructions','New 🤸 Calisthenics category: all bodyweight exercises grouped into Push, Pull, Legs, Core and Skills, plus Burpees, Pistol Squat, L-Sit, Wall Handstand and Hanging Knee Raise','Browse them from "Or browse by style" on the muscle screen, or filter any muscle by Yoga or Calisthenics. Plans can also be categorised as Yoga or Calisthenics'],
@@ -2393,9 +2431,9 @@ function logAct(act){const l=P.log[P.log.length-1];if(!l)return;const ex=EXM[l.e
   // carry the corrected weight into the next set of the same exercise
   const n=nextPos();if(n&&P.items[n.i].exId===l.exId&&act.startsWith('lg-w')){P.nextWeight=l.weight}
   ['r','s','w'].forEach(k=>{const e=$('#lg-'+k);if(e)e.textContent=k==='r'?l.reps:k==='s'?l.secs:l.weight})}
-function logSet(){const it=P.items[P.i],c=curFor();
-  const e={exId:it.exId,set:P.set,at:Date.now()};
-  if(it.time){e.secs=Math.max(1,Math.round((Date.now()-P.workStart)/1000));e.target=it.secs}else{e.reps=c.reps;e.target=it.reps}
+function logSet(endAt){const it=P.items[P.i],c=curFor(),T=endAt||Date.now();
+  const e={exId:it.exId,set:P.set,at:T};
+  if(it.time){e.secs=Math.max(1,Math.round((T-P.workStart)/1000));e.target=it.secs}else{e.reps=c.reps;e.target=it.reps}
   if(c.weight)e.weight=c.weight;P.log.push(e)}
 /* ---- summary: records + editable sets ---- */
 function summaryLogHtml(cur){if(!cur.log||!cur.log.length)return'';const ids=[...new Set(cur.log.map(l=>l.exId))];const recs=recordsIn(cur);

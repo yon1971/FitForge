@@ -11,6 +11,11 @@ The version lives in two places that must match:
 
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
+## 2.8.0 — 2026-12-01
+- Workout sounds: start chime, end chime, and a tick every second of rest (higher beeps for the last 3). Each can be switched off per plan (`plan.sound`).
+- Auto-advance per plan (`plan.auto = {on, rep}`): sets end automatically (timed sets at their target, rep sets after reps × 2–5 s), rest and next exercise follow with no tapping.
+- Settings live in the plan editor and in the plan's ⋯ menu → Workout settings.
+
 ## 2.7.0 — 2026-11-28
 - More realistic 3D body on the muscle screen: one smooth sculpted mesh (`public/body-mesh.bin`, built by `tools/build-body.js`) with real proportions, defined muscles and filmic studio lighting.
 - Selected muscle is highlighted with soft edges; tap picking unchanged.
