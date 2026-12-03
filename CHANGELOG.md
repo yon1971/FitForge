@@ -11,6 +11,9 @@ The version lives in two places that must match:
 
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
+## 2.8.1 — 2026-12-03
+- Inchworm animation: feet stay planted; hands walk forward alternately from the inverted V to a straight plank and back (25 key poses, 11 s loop).
+
 ## 2.8.0 — 2026-12-01
 - Workout sounds: start chime, end chime, and a tick every second of rest (higher beeps for the last 3). Each can be switched off per plan (`plan.sound`).
 - Auto-advance per plan (`plan.auto = {on, rep}`): sets end automatically (timed sets at their target, rep sets after reps × 2–5 s), rest and next exercise follow with no tapping.
