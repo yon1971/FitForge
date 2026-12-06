@@ -1062,6 +1062,7 @@ Object.assign(I18N.he,{"Front": "מלפנים", "Back": "מאחור", "Muscles w
 Object.assign(I18N.he,{"Yoga": "יוגה", "Calisthenics": "קליסטניקס", "Poses for strength, balance and flexibility": "תנוחות לכוח, שיווי משקל וגמישות", "Bodyweight training — push, pull, legs, core and skills": "אימון במשקל גוף — דחיפה, משיכה, רגליים, בטן ומיומנויות", "Poses are held for a set time. For one-sided poses, do the set on each side.": "מחזיקים כל תנוחה לזמן קבוע. בתנוחות של צד אחד, עשו את הסט בכל צד.", "Standing poses": "תנוחות עמידה", "Balance": "שיווי משקל", "Floor poses": "תנוחות על הרצפה", "Push": "דחיפה", "Pull": "משיכה", "Legs": "רגליים", "Core": "בטן ומרכז", "Full body": "כל הגוף", "Skills": "מיומנויות", "Or browse by style": "או לפי סגנון", "🧘 Yoga": "🧘 יוגה", "🤸 Calisthenics": "🤸 קליסטניקס", "Downward-Facing Dog": "כלב מביט מטה", "Cobra Pose": "תנוחת הקוברה", "Warrior I": "לוחם 1", "Warrior II": "לוחם 2", "Triangle Pose": "תנוחת המשולש", "Tree Pose": "תנוחת העץ", "Chair Pose": "תנוחת הכיסא", "Boat Pose": "תנוחת הסירה", "Crescent Lunge": "מכרע סהר", "Chaturanga": "צ׳טורנגה", "Child's Pose": "תנוחת התינוק", "Cat-Cow": "חתול-פרה", "Pigeon Pose": "תנוחת היונה", "Seated Forward Fold": "כפיפה קדימה בישיבה", "Bridge Pose": "תנוחת הגשר", "Burpees": "ברפיז", "Pistol Squat": "סקוואט פיסטול", "L-Sit": "ישיבת L", "Wall Handstand Hold": "עמידת ידיים ליד קיר", "Hanging Knee Raise": "הרמת ברכיים בתלייה"});
 Object.assign(I18N.he,{"Sounds":"צלילים","Exercise start":"תחילת תרגיל","A rising “go” chime when each set begins":"צליל „יאללה” עולה בתחילת כל סט","Exercise end":"סוף תרגיל","A falling chime when the set’s time is up or you finish it":"צליל יורד כשזמן הסט נגמר או כשמסיימים אותו","Rest countdown":"ספירה לאחור במנוחה","A tick every second while you rest, higher beeps for the last 3":"תקתוק בכל שנייה של המנוחה, וצפצופים גבוהים ב־3 האחרונות"});
 Object.assign(I18N.he,{"Workout settings":"הגדרות אימון","Moving on":"מעבר בין תרגילים","Auto-advance":"מעבר אוטומטי","Sets end by themselves and the rest and next exercise start automatically — no tapping":"הסטים מסתיימים לבד, והמנוחה והתרגיל הבא מתחילים אוטומטית — בלי הקשות","Seconds per rep":"שניות לכל חזרה","Auto":"אוטומטי"});
+Object.assign(I18N.he,{"Play when iPhone is on silent":"השמעה גם כשהאייפון במצב שקט","On this device. Uses the media channel, so music from other apps pauses during the workout":"במכשיר הזה. משתמש בערוץ המדיה, ולכן מוזיקה מאפליקציות אחרות נעצרת בזמן האימון"});
 I18P.he.unshift([/^If there's an account for (.+), we've sent it a code\. Enter it below with your new password\.$/,'אם יש חשבון עבור $1, שלחנו אליו קוד. הזינו אותו למטה יחד עם הסיסמה החדשה.'],[/^Your reset code is (\d+)$/,'קוד האיפוס שלכם הוא $1']);
 I18P.he.unshift(
  [/^Last time: (.+)$/,(m,x)=>'בפעם הקודמת: '+x.replace(/ kg/g,' ק״ג')],
@@ -1841,6 +1842,7 @@ $('#b-review').addEventListener('click',e=>{
       if(alts.length){const x=alts[0].x;list[+i]={id:x.id,secs:x.secs};st.auto=false;toast('Swapped for '+x.n)}else toast('No other moves to swap in')}
     $('#rv-str').innerHTML=stretchSection(Bd.plan);return}
   if(autoClick(Bd.plan,e,$('#rv-auto'))){Bd.dirty=true;return}
+  const sl=e.target.closest('[data-silent]');if(sl){toggleSilent(sl);return}
   const sr=e.target.closest('[data-snd]');if(sr){toggleSnd(Bd.plan,sr);Bd.dirty=true;return}
   const sw=e.target.closest('[data-a=share]');if(sw){Bd.plan.shared=!Bd.plan.shared;Bd.dirty=true;sw.querySelector('.sw').classList.toggle('on',!!Bd.plan.shared);return}
   const t=e.target.closest('button');if(!t)return;const it=Bd.plan.items,d=t.dataset;
@@ -1855,7 +1857,21 @@ $('#b-review').addEventListener('click',e=>{
 
 /* ================= PLAYER ================= */
 let P=null,tickT=null,actx=null,wake=null;
-function ensureAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+/* iPhone: web sounds use the "ambient" channel, which the silent switch mutes. When "play on silent" is on we switch to
+   the media ("playback") channel during a workout: iOS 17+ via navigator.audioSession, older iOS via a silent looping <audio>. */
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const silentPlay=()=>{try{return localStorage.getItem('ff_silentplay')!=='0'}catch(e){return true}};
+let keepAud=null;
+function silentWav(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function mediaChannel(on){if(!IS_IOS)return;try{
+  if(navigator.audioSession){navigator.audioSession.type=on?'playback':'auto';return}
+  if(on){if(!keepAud){keepAud=new Audio(silentWav());keepAud.loop=true;keepAud.setAttribute('playsinline','')}keepAud.play().catch(()=>{})}
+  else if(keepAud)keepAud.pause()}catch(e){}}
+function ensureAudio(){try{if(P||ensureAudio.preview)mediaChannel(silentPlay());if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state!=='running')actx.resume().catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P)ensureAudio()});
 function beep(f=880,d=.14,v=.25,ty='sine'){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ty;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
 /* per-plan sounds: plan.sound = {start,end,tick}; missing = on */
 const SND=[['start','Exercise start','A rising “go” chime when each set begins'],['end','Exercise end','A falling chime when the set’s time is up or you finish it'],['tick','Rest countdown','A tick every second while you rest, higher beeps for the last 3']];
@@ -1874,10 +1890,11 @@ function autoClick(p,e,root){const sw=e.target.closest('[data-auto]'),r=e.target
   p.auto={on:autoOn(p),rep:autoRep(p)};if(sw)p.auto.on=!p.auto.on;if(r)p.auto.rep=+r.dataset.arep;
   root.querySelector('[data-auto] .sw').classList.toggle('on',p.auto.on);root.querySelector('.auto-rep').hidden=!p.auto.on;
   root.querySelectorAll('[data-arep]').forEach(b=>b.classList.toggle('on',+b.dataset.arep===p.auto.rep));return true}
-const sndRows=p=>`<div class="snd-list">${SND.map(([k,n,d])=>`<div class="switch-row" data-snd="${k}"><div class="tx"><b>${n}</b><small>${d}</small></div><div class="sw ${sndOn(k,p)?'on':''}"></div></div>`).join('')}</div>`;
+const sndRows=p=>`<div class="snd-list">${IS_IOS?`<div class="switch-row" data-silent="1"><div class="tx"><b>Play when iPhone is on silent</b><small>On this device. Uses the media channel, so music from other apps pauses during the workout</small></div><div class="sw ${silentPlay()?'on':''}"></div></div>`:''}${SND.map(([k,n,d])=>`<div class="switch-row" data-snd="${k}"><div class="tx"><b>${n}</b><small>${d}</small></div><div class="sw ${sndOn(k,p)?'on':''}"></div></div>`).join('')}</div>`;
+function toggleSilent(row){const on=!silentPlay();try{localStorage.setItem('ff_silentplay',on?'1':'0')}catch(e){}row.querySelector('.sw').classList.toggle('on',on);if(on){ensureAudio.preview=1;mediaChannel(true);ensureAudio();SFX.start();setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
 function toggleSnd(p,row){const k=row.dataset.snd,on=!sndOn(k,p);p.sound={start:sndOn('start',p),end:sndOn('end',p),tick:sndOn('tick',p),[k]:on};row.querySelector('.sw').classList.toggle('on',on);
-  if(on){ensureAudio();SFX[k](false)}}
-function soundSheet(p){sheet(`<h3>Workout settings</h3><p><span data-notr>${esc(p.name)}</span></p><h4 class="ws-h">Moving on</h4>${autoRows(p)}<h4 class="ws-h">Sounds</h4>${sndRows(p)}`,el=>el.addEventListener('click',e=>{if(autoClick(p,e,el)){saveWS();return}const r=e.target.closest('[data-snd]');if(!r)return;toggleSnd(p,r);saveWS()}))}
+  if(on){ensureAudio.preview=1;mediaChannel(silentPlay());ensureAudio();SFX[k](false);setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
+function soundSheet(p){sheet(`<h3>Workout settings</h3><p><span data-notr>${esc(p.name)}</span></p><h4 class="ws-h">Moving on</h4>${autoRows(p)}<h4 class="ws-h">Sounds</h4>${sndRows(p)}`,el=>el.addEventListener('click',e=>{if(autoClick(p,e,el)){saveWS();return}const sl=e.target.closest('[data-silent]');if(sl)return toggleSilent(sl);const r=e.target.closest('[data-snd]');if(!r)return;toggleSnd(p,r);saveWS()}))}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 async function lockWake(){try{if('wakeLock'in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function buildSteps(plan){const st=[],its=plan.items;
@@ -1886,7 +1903,7 @@ function buildSteps(plan){const st=[],its=plan.items;
 function planStretch(plan){const st=plan.stretch;if(!st||st.mode==='off')return{warm:[],cool:[]};
   let warm=st.warm,cool=st.cool;if(!warm||!cool){const g=genStretch(plan.items,st.mode,st.min||5,ws.profile?.avoid);warm=g.warm;cool=g.cool}
   return{warm:(st.mode==='both'?warm:[]).filter(r=>STRM[r.id]),cool:cool.filter(r=>STRM[r.id])}}
-function startWorkout(id){const plan=ws.plans.find(p=>p.id===id);if(!plan||!plan.items.length)return;ensureAudio();
+function startWorkout(id){const plan=ws.plans.find(p=>p.id===id);if(!plan||!plan.items.length)return;mediaChannel(silentPlay());ensureAudio();
   const steps=buildSteps(plan),sr=planStretch(plan);
   P={plan,items:plan.items,steps,warm:sr.warm,cool:sr.cool,log:[],sug:Object.fromEntries([...plan.items].reverse().map(it=>[it.exId,suggestFor(it)])),si:0,k:0,circuit:plan.mode==='circuit',rounds:Math.max(...plan.items.map(i=>i.sets)),i:0,set:1,phase:'work',startAt:Date.now(),workStart:Date.now(),workStartAt:null,workEndAt:null,restEnd:0,restTotal:0,done:0,total:plan.items.reduce((a,i)=>a+i.sets,0),beeped:{}};
   Api.event('workout_start',{planId:plan.id});show('s-player');clearInterval(tickT);tickT=setInterval(tick,200);lockWake();
@@ -2039,7 +2056,7 @@ function drawHold(){$('#p-hold')?.remove();const el=document.createElement('div'
     <button class="btn primary big" data-act="resume">▶ ${t('Resume')}</button>
     <button class="btn ghost" data-act="quit">${t('End workout')}</button></div>`;
   $('#s-player').appendChild(el)}
-function stopPlayer(){try{if(NT.sub)ntSync([])}catch(_){}clearInterval(tickT);tickT=null;P=null;try{wake&&wake.release()}catch(e){}wake=null}
+function stopPlayer(){mediaChannel(false);try{if(NT.sub)ntSync([])}catch(_){}clearInterval(tickT);tickT=null;P=null;try{wake&&wake.release()}catch(e){}wake=null}
 function finishWorkout(){const now=Date.now(),plan=P.plan;const ws0=P.workStartAt||P.startAt,we=P.workEndAt||now;
   const dur=Math.round((we-ws0)/1000),stretch=Math.max(0,Math.round((now-P.startAt)/1000)-dur);
   const sess={id:uid(),planId:plan.id,at:P.realStart||P.startAt,...(P.pausedMs>1000?{paused:Math.round(P.pausedMs/1000)}:{}),dur,sets:P.done,...(stretch>5?{stretch}:{}),log:P.log};ws.sessions.push(sess);rememberWeights(sess,plan);saveWS();Api.event('workout_complete',{planId:plan.id,dur});stopPlayer();
@@ -2144,8 +2161,10 @@ const muscleChips=(m)=>`<div class="chips mchips">${(m||[]).map((x,i)=>`<span cl
 function musclePanel(m){return`<div class="mpanel">${muscleMap(m)}<div class="mp-t"><div class="eyebrow">${t('Muscles worked')}</div>${muscleChips(m)}<div class="mp-key"><span><i class="k1"></i>${t('Main')}</span><span><i class="k2"></i>${t('Also works')}</span></div></div></div>`}
 
 /* ================= VERSION & WHAT'S NEW ================= */
-const APP_VERSION='2.8.1';
+const APP_VERSION='2.8.2';
 const CHANGELOG=[
+ {v:'2.8.2',d:'2026-12-06',en:['iPhone: workout sounds now play even when the phone is on silent (new switch in Sounds, on by default — it pauses music from other apps during a workout)','Sounds come back after the phone was locked or you switched apps'],
+  he:['אייפון: צלילי האימון מושמעים עכשיו גם כשהטלפון במצב שקט (מתג חדש בצלילים, מופעל כברירת מחדל — הוא עוצר מוזיקה מאפליקציות אחרות בזמן האימון)','הצלילים חוזרים אחרי נעילת הטלפון או מעבר בין אפליקציות']},
  {v:'2.8.1',d:'2026-12-03',en:['Inchworm animation fixed: the feet stay in place while the hands walk forward one at a time from the upside-down V into a straight plank, then walk back to the V'],
   he:['תיקון באנימציית תולעת הכיפוף: כפות הרגליים נשארות במקום, והידיים הולכות קדימה אחת־אחת מצורת V הפוכה לפלאנק ישר, ואז חוזרות אחורה ל־V']},
  {v:'2.8.0',d:'2026-12-01',en:['Workout sounds: a rising chime when each set starts, a falling chime when it ends, and a tick every second of rest (higher beeps for the last 3)','Turn each sound on or off per plan — in the plan editor or the plan’s ⋯ menu → Workout settings','New Auto-advance option per plan: sets end by themselves (timed sets at their time, rep sets after 2–5 seconds per rep), then the rest and the next exercise start with no tapping'],

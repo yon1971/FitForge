@@ -11,6 +11,10 @@ The version lives in two places that must match:
 
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
+## 2.8.2 — 2026-12-06
+- iPhone: Web Audio is on the "ambient" channel, muted by the silent switch. During a workout the app now switches to the media channel (`navigator.audioSession.type='playback'` on iOS 17+, a silent looping `<audio>` on older iOS). Device switch "Play when iPhone is on silent" (`ff_silentplay`, default on).
+- AudioContext is resumed from any non-running state (iOS "interrupted" after lock/app switch) and when the page becomes visible.
+
 ## 2.8.1 — 2026-12-03
 - Inchworm animation: feet stay planted; hands walk forward alternately from the inverted V to a straight plank and back (25 key poses, 11 s loop).
 
