@@ -380,6 +380,7 @@ button.ver{border-bottom:1px dotted rgba(255,255,255,.25)}
 .ring-lbl{font-size:13px;letter-spacing:.3em;color:var(--mute);font-weight:700}
 .ring-t{font-family:var(--disp);font-size:clamp(64px,18vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .r-btns{display:flex;gap:10px;margin:22px 0}
+.w-btns{margin:14px 0 4px;justify-content:center}.w-btns .btn{min-width:74px}
 .upnext{display:flex;align-items:center;gap:14px;background:#151920;border:1px solid var(--line);border-radius:20px;padding:10px 16px 10px 10px;text-align:start;max-width:420px;width:100%}
 .un-fig{width:76px;height:76px;border-radius:14px;background:#1c212a;padding:6px;flex:none}
 .un-name{font-family:var(--disp);font-size:22px;font-weight:700;margin:2px 0}
@@ -1063,6 +1064,7 @@ Object.assign(I18N.he,{"Yoga": "יוגה", "Calisthenics": "קליסטניקס",
 Object.assign(I18N.he,{"Sounds":"צלילים","Exercise start":"תחילת תרגיל","A rising “go” chime when each set begins":"צליל „יאללה” עולה בתחילת כל סט","Exercise end":"סוף תרגיל","A falling chime when the set’s time is up or you finish it":"צליל יורד כשזמן הסט נגמר או כשמסיימים אותו","Rest countdown":"ספירה לאחור במנוחה","A tick every second while you rest, higher beeps for the last 3":"תקתוק בכל שנייה של המנוחה, וצפצופים גבוהים ב־3 האחרונות"});
 Object.assign(I18N.he,{"Workout settings":"הגדרות אימון","Moving on":"מעבר בין תרגילים","Auto-advance":"מעבר אוטומטי","Sets end by themselves and the rest and next exercise start automatically — no tapping":"הסטים מסתיימים לבד, והמנוחה והתרגיל הבא מתחילים אוטומטית — בלי הקשות","Seconds per rep":"שניות לכל חזרה","Auto":"אוטומטי"});
 Object.assign(I18N.he,{"Play when iPhone is on silent":"השמעה גם כשהאייפון במצב שקט","On this device. Uses the media channel, so music from other apps pauses during the workout":"במכשיר הזה. משתמש בערוץ המדיה, ולכן מוזיקה מאפליקציות אחרות נעצרת בזמן האימון"});
+Object.assign(I18N.he,{"Finish ›":"סיום ›"});
 I18P.he.unshift([/^If there's an account for (.+), we've sent it a code\. Enter it below with your new password\.$/,'אם יש חשבון עבור $1, שלחנו אליו קוד. הזינו אותו למטה יחד עם הסיסמה החדשה.'],[/^Your reset code is (\d+)$/,'קוד האיפוס שלכם הוא $1']);
 I18P.he.unshift(
  [/^Last time: (.+)$/,(m,x)=>'בפעם הקודמת: '+x.replace(/ kg/g,' ק״ג')],
@@ -1883,7 +1885,9 @@ const sfx=(k,...a)=>{if(sndOn(k))SFX[k](...a)};
 /* auto-advance: plan.auto = {on, rep: seconds per rep} */
 const autoOn=p=>!!(p||(P&&P.plan))?.auto?.on;
 const autoRep=p=>((p||(P&&P.plan))?.auto?.rep)||3;
-const workTarget=()=>{const it=P.items[P.i],c=curFor();return it.time?((P.cur&&P.curK===P.k?P.cur.secs:0)||it.secs):Math.max(5,c.reps*autoRep())};
+const secLbl=d=>LANG==='he'?`<bdi dir="ltr">${d}</bdi> שנ׳`:d+'s';
+const setAdj=()=>P.adjFor===P.done?P.adj:0;
+const workTarget=()=>{const it=P.items[P.i],c=curFor();return Math.max(5,(it.time?((P.cur&&P.curK===P.k?P.cur.secs:0)||it.secs):c.reps*autoRep())+setAdj())};
 const autoRows=p=>`<div class="switch-row" data-auto="1"><div class="tx"><b>Auto-advance</b><small>Sets end by themselves and the rest and next exercise start automatically — no tapping</small></div><div class="sw ${autoOn(p)?'on':''}"></div></div>
   <div class="auto-rep" ${autoOn(p)?'':'hidden'}><span>Seconds per rep</span><div class="seg sm">${[2,3,4,5].map(n=>`<button data-arep="${n}" class="${autoRep(p)===n?'on':''}">${n}</button>`).join('')}</div></div>`;
 function autoClick(p,e,root){const sw=e.target.closest('[data-auto]'),r=e.target.closest('[data-arep]');if(!sw&&!r)return false;
@@ -1941,9 +1945,10 @@ function _renderPlayer(){const it=P.items[P.i],ex=EXM[it.exId],el=$('#s-player')
       <h1 class="p-name">${esc(ex.n)}</h1>
       <div class="p-mus">${muscleMap(ex.m,{sm:1})}${muscleChips(ex.m)}</div>
       <div class="p-set">${P.circuit?`ROUND <b>${P.set}</b> / ${P.rounds}`:`SET <b>${P.set}</b> / ${it.sets}`}</div>${P.circuit?`<div class="mute" style="font-size:13px;margin-top:2px">Exercise ${P.i+1} of ${P.items.length} in this round</div>`:''}
-      <div class="p-target">${it.time?`<span id="p-tt">0:00</span><small> / ${fmt(curFor().secs)}</small>`:`${curFor().reps}<small> REPS</small>`}</div>
+      <div class="p-target">${it.time?`<span id="p-tt">0:00</span><small> / <span id="p-tg">${fmt(workTarget())}</span></small>`:`${curFor().reps}<small> REPS</small>`}</div>
       ${weightAdj(it)}${suggestLine(it)}${(c=>c?`<div class="cheer" data-notr>${c}</div>`:'')(workCheer(it))}
       ${autoOn()?`<div class="p-auto"><div class="pa-t"><span>⏩ ${t('Auto')}</span><span id="p-auto-t">${fmt(workTarget())}</span></div><div class="sbar"><i id="p-abar"></i></div></div>`:''}<div class="p-tap" ${autoOn()?'hidden':''}><span class="tap-ring"></span><span id="p-taptxt">${it.time?'Tap anywhere when you finish the set':(isTouch()?'Tap the screen':'Click anywhere')+' when you finish the set'}</span></div>
+      <div class="r-btns w-btns">${it.time||autoOn()?`<button class="btn" data-act="wminus" data-notr>${secLbl('−5')}</button>`:''}<button class="btn primary" data-act="wnext">${nextPos()?'Next ›':'Finish ›'}</button>${it.time||autoOn()?`<button class="btn" data-act="wplus" data-notr>${secLbl('+5')}</button>`:''}</div>
       ${(()=>{const n=nextPos();if(!n)return`<div class="p-next">🏁 ${t('Last set of the workout')}</div>`;const ni=P.items[n.i],ne=EXM[ni.exId];return`<div class="p-next"><span>${t('Next')}:</span><span class="t">${fig(ne.t,ne.eq,{m:ne.m,anim:false})}</span><b ${ne.custom?'data-notr':''}>${esc(ne.n)}</b><span class="mute">· ${ni.time?ni.secs+' '+t('sec'):ni.reps+' '+t('reps')}</span></div>`})()}</div>`;
   }else{const n=nextPos(),nit=P.items[n.i],nex=EXM[nit.exId];
     el.innerHTML=top+`<div class="stage rest">
@@ -1967,7 +1972,7 @@ function tick(){if(!P||P.hold)return;const now=Date.now();const c=$('#p-clock');
   if(P.phase==='work'&&autoOn()){const it=P.items[P.i],tg=workTarget(),el=(now-P.workStart)/1000,tt=$('#p-tt');if(tt&&it.time)tt.textContent=fmt(Math.min(el,tg));
     const ab=$('#p-abar'),at=$('#p-auto-t');if(ab)ab.style.width=Math.min(100,100*el/tg)+'%';if(at)at.textContent=fmt(Math.max(0,tg-el));
     if(el>=tg&&!P.beeped.w){P.beeped.w=1;sfx('end');buzz([200,80,200]);completeSet(P.workStart+tg*1000)}return}
-  if(P.phase==='work'){const it=P.items[P.i];if(it.time){const tg=(P.cur&&P.curK===P.k?P.cur.secs:0)||it.secs,el=(now-P.workStart)/1000,tt=$('#p-tt');if(tt)tt.textContent=fmt(el);
+  if(P.phase==='work'){const it=P.items[P.i];if(it.time){const tg=workTarget(),el=(now-P.workStart)/1000,tt=$('#p-tt');if(tt)tt.textContent=fmt(el);
       if(el>=tg&&!P.beeped.w){P.beeped.w=1;sfx('end');buzz([200,80,200]);$('#p-stage')?.classList.add('timeup');const tx=$('#p-taptxt');if(tx)tx.textContent='Time! Tap to continue'}}}
   else{const rem=(P.restEnd-now)/1000,r=$('#p-rest'),rg=$('#p-rg');
     if(r)r.textContent=Math.max(0,Math.ceil(rem));if(rg)rg.style.strokeDashoffset=String(100*(1-Math.max(0,rem)/P.restTotal));
@@ -1982,6 +1987,13 @@ $('#s-player').addEventListener('click',async e=>{ensureAudio();const a=e.target
   if(act==='w-'||act==='w+'){const c=curFor(),inc=wInc(EXM[P.items[P.i].exId]);c.weight=r1kg(Math.max(0,c.weight+(act==='w+'?inc:-inc)));const w=$('#p-w');if(w)w.textContent=c.weight;return}
   if(act.startsWith('lg-')){logAct(act);return}
   if(act==='tap'&&P.phase==='work'&&!autoOn()){if(!P.beeped.w)sfx('end');completeSet()}
+  if(act==='wnext'&&P.phase==='work'){if(!P.beeped.w)sfx('end');completeSet();return}
+  if((act==='wplus'||act==='wminus')&&P.phase==='work'){const it=P.items[P.i];if(P.adjFor!==P.done){P.adjFor=P.done;P.adj=0}
+    const before=workTarget();P.adj+=act==='wplus'?5:-5;if(workTarget()===before&&act==='wminus'){P.adj+=5}
+    const tg=workTarget(),el=(Date.now()-P.workStart)/1000,g=$('#p-tg'),at=$('#p-auto-t');if(g)g.textContent=fmt(tg);if(at)at.textContent=fmt(Math.max(0,tg-el));
+    if(tg>el&&P.beeped.w){P.beeped.w=0;$('#p-stage')?.classList.remove('timeup');const tx=$('#p-taptxt');if(tx)tx.textContent=t('Tap anywhere when you finish the set')}
+    if(document.hidden===false&&NT.sub)try{ntSync([])}catch(_){}
+    return}
   if(act==='skip')goWork(nextPos());
   if(act==='plus'){P.restEnd+=10000;P.restTotal+=10}
   if(act==='minus'){P.restEnd-=10000;if(P.restEnd<=Date.now())goWork(nextPos())}
@@ -2014,7 +2026,7 @@ async function ntDisable(){const sub=NT.sub;NT.sub=null;if(!sub)return;try{await
 function ntPlan(){if(!P||P.hold||!ntOn())return[];const n=nset(),out=[],now=Date.now();
   const nm=id=>{const e=EXM[id];return e?(e.custom?e.n:t(e.n)):''};
   const tu=(it,inMs)=>({inMs,tag:'ff-timeup',title:'⏱ '+t("Time's up!"),body:t('{x} — tap done when you finish.',{x:nm(it.exId)})});
-  if(P.phase==='work'){const it=P.items[P.i];if(it.time&&n.timeup){const tg=((P.cur&&P.curK===P.k?P.cur.secs:0)||it.secs)*1000,at=P.workStart+tg;if(at>now)out.push(tu(it,at-now))}}
+  if(P.phase==='work'){const it=P.items[P.i];if(it.time&&n.timeup){const tg=workTarget()*1000,at=P.workStart+tg;if(at>now)out.push(tu(it,at-now))}}
   else if(P.phase==='rest'&&P.restEnd>now){const nx=nextPos();if(nx){const it2=P.items[nx.i];
     if(n.rest)out.push({inMs:P.restEnd-now,tag:'ff-rest',title:'🔔 '+t('Rest over'),body:t('Next: {x} · set {s} · {d}',{x:nm(it2.exId),s:nx.set,d:it2.time?it2.secs+' '+t('sec'):it2.reps+' '+t('reps')})});
     if(it2.time&&n.timeup)out.push(tu(it2,P.restEnd-now+it2.secs*1000))}}
@@ -2161,8 +2173,10 @@ const muscleChips=(m)=>`<div class="chips mchips">${(m||[]).map((x,i)=>`<span cl
 function musclePanel(m){return`<div class="mpanel">${muscleMap(m)}<div class="mp-t"><div class="eyebrow">${t('Muscles worked')}</div>${muscleChips(m)}<div class="mp-key"><span><i class="k1"></i>${t('Main')}</span><span><i class="k2"></i>${t('Also works')}</span></div></div></div>`}
 
 /* ================= VERSION & WHAT'S NEW ================= */
-const APP_VERSION='2.8.2';
+const APP_VERSION='2.9.0';
 const CHANGELOG=[
+ {v:'2.9.0',d:'2026-12-07',en:['New buttons on the exercise screen: −5s and +5s change the time of the current set, and Next moves on whenever you choose — even before the time ends','Works with auto-advance too; the next set starts again at its planned time'],
+  he:['כפתורים חדשים במסך התרגיל: ‎−5 ו־‎+5 שניות משנים את זמן הסט הנוכחי, ו„הבא” מעביר הלאה מתי שתבחרו — גם לפני שהזמן נגמר','עובד גם עם מעבר אוטומטי; הסט הבא מתחיל שוב בזמן המתוכנן שלו']},
  {v:'2.8.2',d:'2026-12-06',en:['iPhone: workout sounds now play even when the phone is on silent (new switch in Sounds, on by default — it pauses music from other apps during a workout)','Sounds come back after the phone was locked or you switched apps'],
   he:['אייפון: צלילי האימון מושמעים עכשיו גם כשהטלפון במצב שקט (מתג חדש בצלילים, מופעל כברירת מחדל — הוא עוצר מוזיקה מאפליקציות אחרות בזמן האימון)','הצלילים חוזרים אחרי נעילת הטלפון או מעבר בין אפליקציות']},
  {v:'2.8.1',d:'2026-12-03',en:['Inchworm animation fixed: the feet stay in place while the hands walk forward one at a time from the upside-down V into a straight plank, then walk back to the V'],
