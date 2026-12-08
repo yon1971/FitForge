@@ -11,6 +11,9 @@ The version lives in two places that must match:
 
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
+## 2.9.1 — 2026-12-08
+- Bird Dog animation: opposite arm and leg (near arm + far leg, then far arm + near leg) extend level with the back and hold; all four limbs drawn (far side darker), head kept low in line with the back. 10 key poses, 7 s loop.
+
 ## 2.9.0 — 2026-12-07
 - Exercise screen: −5s / Next › / +5s buttons (`wminus`, `wnext`, `wplus`). ±5s only for timed sets or auto-advance; the adjustment is per set (`P.adj`, keyed by `P.done`), minimum 5 s, and clears the "Time!" state when time is added. Next ends the set early and logs the real time. Lock-screen time-up uses the adjusted time.
 
