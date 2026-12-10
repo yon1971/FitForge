@@ -1874,7 +1874,24 @@ function mediaChannel(on){if(!IS_IOS)return;try{
 function ensureAudio(){try{if(P||ensureAudio.preview)mediaChannel(silentPlay());if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
   if(actx.state!=='running')actx.resume().catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P)ensureAudio()});
-function beep(f=880,d=.14,v=.25,ty='sine'){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ty;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
+document.addEventListener('touchend',()=>{if(P)unlockClips()},{passive:true});
+/* iPhone: play every beep as a tiny pre-rendered WAV through <audio> (media channel) — Web Audio can stay muted there. */
+const CLIP_KEYS=[[1046,.3],[1175,.16,.28,'triangle'],[1600,.03,.09,'square'],[440,.08,.12],[587,.32,.3,'triangle'],[660,.08,.15],[660,.12,.3,'triangle'],[784,.15],[880,.1,.15],[880,.11,.22],[880,.16,.28,'triangle'],[880,.2],[988,.2],[990,.24,.32,'triangle'],[988,.25],[880,.14]];
+const clipKey=(f=880,d=.14,v=.25,ty='sine')=>[f,d,v,ty].join('|');
+const CLIPS={};
+function clipWav(f,d,v,ty){const sr=22050,n=Math.round(sr*(d+.03)),b=new ArrayBuffer(44+n*2),dv=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>dv.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+  const amp=Math.min(.9,v*2.6),k=Math.log(.001)/d;
+  for(let i=0;i<n;i++){const t=i/sr,ph=(t*f)%1;let x=ty==='square'?(ph<.5?1:-1)*.6:ty==='triangle'?1-4*Math.abs(ph-.5):Math.sin(2*Math.PI*ph);
+    const env=Math.min(1,t/.004)*(t<d?Math.exp(k*t):0);dv.setInt16(44+i*2,Math.round(x*amp*env*32767),true)}
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function clipFor(a){const key=clipKey(...a);if(!CLIPS[key]){const p=[a[0],a[1]??.14,a[2]??.25,a[3]||'sine'];const el=new Audio(clipWav(...p));el.preload='auto';el.setAttribute('playsinline','');CLIPS[key]=el}return CLIPS[key]}
+const useClips=()=>IS_IOS&&silentPlay();
+function unlockClips(){if(!useClips())return;CLIP_KEYS.forEach(a=>{const el=clipFor(a);if(el.dataset.ok)return;el.muted=true;
+  const pr=el.play();if(pr&&pr.then)pr.then(()=>{el.pause();el.currentTime=0;el.muted=false;el.dataset.ok=1}).catch(()=>{el.muted=false});else el.muted=false})}
+function beep(f=880,d=.14,v=.25,ty='sine'){
+  if(useClips()){try{const el=clipFor([f,d,v,ty]);el.muted=false;el.currentTime=0;const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
+  try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ty;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
 /* per-plan sounds: plan.sound = {start,end,tick}; missing = on */
 const SND=[['start','Exercise start','A rising “go” chime when each set begins'],['end','Exercise end','A falling chime when the set’s time is up or you finish it'],['tick','Rest countdown','A tick every second while you rest, higher beeps for the last 3']];
 const sndOn=(k,p)=>{const s=(p||(P&&P.plan))?.sound;return!s||s[k]!==false};
@@ -1895,9 +1912,9 @@ function autoClick(p,e,root){const sw=e.target.closest('[data-auto]'),r=e.target
   root.querySelector('[data-auto] .sw').classList.toggle('on',p.auto.on);root.querySelector('.auto-rep').hidden=!p.auto.on;
   root.querySelectorAll('[data-arep]').forEach(b=>b.classList.toggle('on',+b.dataset.arep===p.auto.rep));return true}
 const sndRows=p=>`<div class="snd-list">${IS_IOS?`<div class="switch-row" data-silent="1"><div class="tx"><b>Play when iPhone is on silent</b><small>On this device. Uses the media channel, so music from other apps pauses during the workout</small></div><div class="sw ${silentPlay()?'on':''}"></div></div>`:''}${SND.map(([k,n,d])=>`<div class="switch-row" data-snd="${k}"><div class="tx"><b>${n}</b><small>${d}</small></div><div class="sw ${sndOn(k,p)?'on':''}"></div></div>`).join('')}</div>`;
-function toggleSilent(row){const on=!silentPlay();try{localStorage.setItem('ff_silentplay',on?'1':'0')}catch(e){}row.querySelector('.sw').classList.toggle('on',on);if(on){ensureAudio.preview=1;mediaChannel(true);ensureAudio();SFX.start();setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
+function toggleSilent(row){const on=!silentPlay();try{localStorage.setItem('ff_silentplay',on?'1':'0')}catch(e){}row.querySelector('.sw').classList.toggle('on',on);if(on){unlockClips();ensureAudio.preview=1;mediaChannel(true);ensureAudio();SFX.start();setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
 function toggleSnd(p,row){const k=row.dataset.snd,on=!sndOn(k,p);p.sound={start:sndOn('start',p),end:sndOn('end',p),tick:sndOn('tick',p),[k]:on};row.querySelector('.sw').classList.toggle('on',on);
-  if(on){ensureAudio.preview=1;mediaChannel(silentPlay());ensureAudio();SFX[k](false);setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
+  if(on){ensureAudio.preview=1;mediaChannel(silentPlay());ensureAudio();unlockClips();SFX[k](false);setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
 function soundSheet(p){sheet(`<h3>Workout settings</h3><p><span data-notr>${esc(p.name)}</span></p><h4 class="ws-h">Moving on</h4>${autoRows(p)}<h4 class="ws-h">Sounds</h4>${sndRows(p)}`,el=>el.addEventListener('click',e=>{if(autoClick(p,e,el)){saveWS();return}const sl=e.target.closest('[data-silent]');if(sl)return toggleSilent(sl);const r=e.target.closest('[data-snd]');if(!r)return;toggleSnd(p,r);saveWS()}))}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 async function lockWake(){try{if('wakeLock'in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -1907,7 +1924,7 @@ function buildSteps(plan){const st=[],its=plan.items;
 function planStretch(plan){const st=plan.stretch;if(!st||st.mode==='off')return{warm:[],cool:[]};
   let warm=st.warm,cool=st.cool;if(!warm||!cool){const g=genStretch(plan.items,st.mode,st.min||5,ws.profile?.avoid);warm=g.warm;cool=g.cool}
   return{warm:(st.mode==='both'?warm:[]).filter(r=>STRM[r.id]),cool:cool.filter(r=>STRM[r.id])}}
-function startWorkout(id){const plan=ws.plans.find(p=>p.id===id);if(!plan||!plan.items.length)return;mediaChannel(silentPlay());ensureAudio();
+function startWorkout(id){const plan=ws.plans.find(p=>p.id===id);if(!plan||!plan.items.length)return;mediaChannel(silentPlay());ensureAudio();unlockClips();
   const steps=buildSteps(plan),sr=planStretch(plan);
   P={plan,items:plan.items,steps,warm:sr.warm,cool:sr.cool,log:[],sug:Object.fromEntries([...plan.items].reverse().map(it=>[it.exId,suggestFor(it)])),si:0,k:0,circuit:plan.mode==='circuit',rounds:Math.max(...plan.items.map(i=>i.sets)),i:0,set:1,phase:'work',startAt:Date.now(),workStart:Date.now(),workStartAt:null,workEndAt:null,restEnd:0,restTotal:0,done:0,total:plan.items.reduce((a,i)=>a+i.sets,0),beeped:{}};
   Api.event('workout_start',{planId:plan.id});show('s-player');clearInterval(tickT);tickT=setInterval(tick,200);lockWake();
@@ -2173,8 +2190,10 @@ const muscleChips=(m)=>`<div class="chips mchips">${(m||[]).map((x,i)=>`<span cl
 function musclePanel(m){return`<div class="mpanel">${muscleMap(m)}<div class="mp-t"><div class="eyebrow">${t('Muscles worked')}</div>${muscleChips(m)}<div class="mp-key"><span><i class="k1"></i>${t('Main')}</span><span><i class="k2"></i>${t('Also works')}</span></div></div></div>`}
 
 /* ================= VERSION & WHAT'S NEW ================= */
-const APP_VERSION='2.9.1';
+const APP_VERSION='2.9.2';
 const CHANGELOG=[
+ {v:'2.9.2',d:'2026-12-10',en:['iPhone: workout sounds now play as short audio clips, the way video sound plays, so they are heard even when the phone is on silent'],
+  he:['אייפון: צלילי האימון מושמעים עכשיו כקטעי שמע קצרים, כמו צליל של וידאו, כך שהם נשמעים גם כשהטלפון במצב שקט']},
  {v:'2.9.1',d:'2026-12-08',en:['Bird Dog animation fixed: on all fours, the opposite arm and leg extend level with the back and hold, then the other side'],
   he:['תיקון באנימציית ציפור־כלב: בעמידת שש, היד והרגל הנגדיות נמתחות בקו הגב ומחזיקות, ואז הצד השני']},
  {v:'2.9.0',d:'2026-12-07',en:['New buttons on the exercise screen: −5s and +5s change the time of the current set, and Next moves on whenever you choose — even before the time ends','Works with auto-advance too; the next set starts again at its planned time'],

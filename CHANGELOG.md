@@ -11,6 +11,9 @@ The version lives in two places that must match:
 
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
+## 2.9.2 — 2026-12-10
+- iPhone (when "Play when iPhone is on silent" is on): every beep is pre-rendered as a small WAV and played through `<audio>` (`CLIPS`, `clipWav`, `unlockClips`), because Web Audio stayed silent on the user's iPhone. All 16 clips are unlocked (muted play) in the Start tap, the settings previews, and on taps during a workout.
+
 ## 2.9.1 — 2026-12-08
 - Bird Dog animation: opposite arm and leg (near arm + far leg, then far arm + near leg) extend level with the back and hold; all four limbs drawn (far side darker), head kept low in line with the back. 10 key poses, 7 s loop.
 
