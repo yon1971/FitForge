@@ -11,6 +11,11 @@ The version lives in two places that must match:
 
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
+## 2.10.0 — 2026-12-16
+- No automatic progression of reps or time: `suggestFor` no longer raises them (weight suggestions stay), and the wake-up routine no longer saves a longer time back to the plan.
+- Plan check-in: after every `plan.checkEvery` workouts (default 3; Off/2/3/4/5) counted since `plan.checkAt`, a sheet asks whether to adjust the plan.
+- Adjust plan sheet (`adjustSheet`): ±1 rep / ±5 s for all rep or timed exercises, or per exercise; saves to the plan and resets the check-in counter. Also in the plan's ⋯ menu.
+
 ## 2.9.2 — 2026-12-10
 - iPhone (when "Play when iPhone is on silent" is on): every beep is pre-rendered as a small WAV and played through `<audio>` (`CLIPS`, `clipWav`, `unlockClips`), because Web Audio stayed silent on the user's iPhone. All 16 clips are unlocked (muted play) in the Start tap, the settings previews, and on taps during a workout.
 

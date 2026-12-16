@@ -431,6 +431,13 @@ button.ver{border-bottom:1px dotted rgba(255,255,255,.25)}
 .ordopt .seq{margin-top:6px;font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap;color:#9aa3b3}
 .ordopt.on{border-color:var(--acc);background:rgba(200,255,46,.08)}.ordopt.on b,.ordopt.on .seq{color:var(--acc)}
 .snd-list{display:grid;gap:14px}
+.ci-ic{font-size:34px;text-align:center;margin:4px 0 6px}.m-actions.col{flex-direction:column;gap:10px;margin-top:16px}.m-actions.col .btn{width:100%;min-height:50px;flex:none}.ci-note{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 0 0}
+.ci-rep .seg{grid-template-columns:repeat(5,1fr);min-width:220px}.ci-sub{display:block;text-align:end;color:var(--mute);font-size:12px;margin-top:4px}
+.adj-all{display:grid;gap:10px;background:#151a22;border-radius:14px;padding:12px 14px;margin:12px 0}.adj-all>div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.adj-list{display:grid;gap:8px;max-height:46vh;overflow:auto;margin-bottom:12px}.adj-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #1e2430}
+.adj-n{display:flex;flex-direction:column;min-width:0}.adj-n b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adj-n small{color:var(--mute);font-size:12px}
+.adj-st{display:flex;align-items:center;gap:6px;flex:none}.adj-st button{white-space:nowrap;min-width:40px;height:36px;border-radius:10px;border:1px solid #2a3140;background:#1a2029;color:#e8ecf2;font-weight:700;font-size:15px;padding:0 10px}.adj-st button:active{background:#232b37}
+.adj-v{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .ws-h{margin:18px 0 10px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .auto-rep{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;color:#c7cdd8}.auto-rep[hidden]{display:none}
 .auto-rep .seg{grid-template-columns:repeat(4,1fr);margin:0;min-width:190px}
@@ -1065,6 +1072,8 @@ Object.assign(I18N.he,{"Sounds":"צלילים","Exercise start":"תחילת תר
 Object.assign(I18N.he,{"Workout settings":"הגדרות אימון","Moving on":"מעבר בין תרגילים","Auto-advance":"מעבר אוטומטי","Sets end by themselves and the rest and next exercise start automatically — no tapping":"הסטים מסתיימים לבד, והמנוחה והתרגיל הבא מתחילים אוטומטית — בלי הקשות","Seconds per rep":"שניות לכל חזרה","Auto":"אוטומטי"});
 Object.assign(I18N.he,{"Play when iPhone is on silent":"השמעה גם כשהאייפון במצב שקט","On this device. Uses the media channel, so music from other apps pauses during the workout":"במכשיר הזה. משתמש בערוץ המדיה, ולכן מוזיקה מאפליקציות אחרות נעצרת בזמן האימון"});
 Object.assign(I18N.he,{"Finish ›":"סיום ›"});
+Object.assign(I18N.he,{"How did that feel?":"איך הרגיש?","Want to change the reps or time?":"רוצים לשנות את מספר החזרות או את הזמן?","Adjust plan":"התאמת התוכנית","Keep it as it is":"להשאיר כמו שזה","You can change how often this is asked in Workout settings.":"אפשר לשנות כל כמה זמן זה נשאל בהגדרות האימון.","Change every exercise at once, or one by one.":"שינוי כל התרגילים בבת אחת, או אחד־אחד.","All rep exercises":"כל תרגילי החזרות","All timed exercises":"כל התרגילים לפי זמן","Save changes":"שמירת שינויים","Plan updated":"התוכנית עודכנה","Check-in":"בדיקת התקדמות","Ask to adjust reps & time every":"לשאול על התאמת חזרות וזמן כל","workouts":"אימונים","Off":"כבוי","Adjust reps & time":"התאמת חזרות וזמן","{n} reps":"{n} חזרות"});
+I18P.he.unshift([/^You've done this plan (\d+) times since your last check-in\.$/,'ביצעת את התוכנית $1 פעמים מאז הבדיקה האחרונה.']);
 I18P.he.unshift([/^If there's an account for (.+), we've sent it a code\. Enter it below with your new password\.$/,'אם יש חשבון עבור $1, שלחנו אליו קוד. הזינו אותו למטה יחד עם הסיסמה החדשה.'],[/^Your reset code is (\d+)$/,'קוד האיפוס שלכם הוא $1']);
 I18P.he.unshift(
  [/^Last time: (.+)$/,(m,x)=>'בפעם הקודמת: '+x.replace(/ kg/g,' ק״ג')],
@@ -1689,9 +1698,9 @@ $('#h-admin').addEventListener('click',()=>openAdmin());
 function planMenu(id){const p=ws.plans.find(x=>x.id===id);if(!p)return;
   sheet(`<h3 data-notr>${esc(p.name)}</h3><p>${p.items.length} exercises · ~${Math.max(1,Math.round(planEst(p)/60))} min</p><div class="menu">
    <button data-a="start">${ICON.play.replace('#121600','currentColor')}Start workout</button><button data-a="edit">${ICON.edit}Edit plan</button>
-   <button data-a="hist">${ICON.clock}History &amp; times</button><button data-a="snd">${ICON.snd}Workout settings</button><button data-a="share">${SIC.share}${p.shared?'Stop sharing':'Share with everyone'}</button><button class="red" data-a="del">${ICON.trash}Delete plan</button></div>`,(el,close)=>{
+   <button data-a="hist">${ICON.clock}History &amp; times</button><button data-a="adj">${ICON.edit}Adjust reps &amp; time</button><button data-a="snd">${ICON.snd}Workout settings</button><button data-a="share">${SIC.share}${p.shared?'Stop sharing':'Share with everyone'}</button><button class="red" data-a="del">${ICON.trash}Delete plan</button></div>`,(el,close)=>{
    el.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;close();
-     if(a==='start')startWorkout(id);if(a==='edit')openBuilder(p);if(a==='hist')historySheet(p);if(a==='snd')soundSheet(p);if(a==='share')togglePlanShare(id);
+     if(a==='start')startWorkout(id);if(a==='edit')openBuilder(p);if(a==='hist')historySheet(p);if(a==='snd')soundSheet(p);if(a==='adj')adjustSheet(p);if(a==='share')togglePlanShare(id);
      if(a==='del'&&await confirmBox('Delete this plan?',`"${p.name}" and its workout history will be removed.`,'Delete',true)){if(p.shared)unpublishShared(p).catch(()=>{});ws.plans=ws.plans.filter(x=>x.id!==id);ws.sessions=ws.sessions.filter(s=>s.planId!==id);saveWS();Api.event('plan_deleted');renderHome();toast('Plan deleted')}})})}
 function historySheet(p){const ss=ws.sessions.filter(s=>s.planId===p.id).sort((a,b)=>b.at-a.at);const best=ss.length?Math.min(...ss.map(s=>s.dur)):0;
   sheet(`<h3 data-notr>${esc(p.name)}</h3><p>${ss.length?`${ss.length} completed workout${ss.length>1?'s':''} · best ${fmt(best)}`:'No completed workouts yet.'}</p>
@@ -1829,6 +1838,7 @@ function renderReview(){const p=Bd.plan;
      <button class="ordopt ${p.mode==='circuit'?'on':''}" data-mode="circuit"><b>Circuit (rounds)</b><small>One set of every exercise per round, then repeat</small><span class="seq">ABC → ABC → ABC</span></button></div></div>
    <div class="rv-sec" id="rv-str">${stretchSection(p)}</div>
    <div class="rv-sec" id="rv-auto"><h4>Moving on</h4>${autoRows(p)}</div>
+   <div class="rv-sec" id="rv-ci"><h4>Check-in</h4>${ciRows(p)}</div>
    <div class="rv-sec" id="rv-snd"><h4>Sounds</h4>${sndRows(p)}</div>
    <div class="rv-sec"><div class="switch-row" data-a="share"><div class="tx"><b>Share with everyone</b><small>Show this plan on the Shared plans page so other users can view it and add it. Shown with your name (${esc(me.name)}).</small></div><div class="sw ${p.shared?'on':''}"></div></div></div>`}
 $('#b-review').addEventListener('click',e=>{
@@ -1843,6 +1853,7 @@ $('#b-review').addEventListener('click',e=>{
       const alts=STR.filter(x=>x.k===k&&!used.has(x.id)&&!(x.avoid||[]).some(a=>bad.has(a))).map(x=>({x,s:x.m.filter(m=>mus.has(m)).length})).sort((a,b)=>b.s-a.s);
       if(alts.length){const x=alts[0].x;list[+i]={id:x.id,secs:x.secs};st.auto=false;toast('Swapped for '+x.n)}else toast('No other moves to swap in')}
     $('#rv-str').innerHTML=stretchSection(Bd.plan);return}
+  if(ciClick(Bd.plan,e,$('#rv-ci'))){Bd.dirty=true;return}
   if(autoClick(Bd.plan,e,$('#rv-auto'))){Bd.dirty=true;return}
   const sl=e.target.closest('[data-silent]');if(sl){toggleSilent(sl);return}
   const sr=e.target.closest('[data-snd]');if(sr){toggleSnd(Bd.plan,sr);Bd.dirty=true;return}
@@ -1915,7 +1926,7 @@ const sndRows=p=>`<div class="snd-list">${IS_IOS?`<div class="switch-row" data-s
 function toggleSilent(row){const on=!silentPlay();try{localStorage.setItem('ff_silentplay',on?'1':'0')}catch(e){}row.querySelector('.sw').classList.toggle('on',on);if(on){unlockClips();ensureAudio.preview=1;mediaChannel(true);ensureAudio();SFX.start();setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
 function toggleSnd(p,row){const k=row.dataset.snd,on=!sndOn(k,p);p.sound={start:sndOn('start',p),end:sndOn('end',p),tick:sndOn('tick',p),[k]:on};row.querySelector('.sw').classList.toggle('on',on);
   if(on){ensureAudio.preview=1;mediaChannel(silentPlay());ensureAudio();unlockClips();SFX[k](false);setTimeout(()=>{ensureAudio.preview=0;if(!P)mediaChannel(false)},1500)}}
-function soundSheet(p){sheet(`<h3>Workout settings</h3><p><span data-notr>${esc(p.name)}</span></p><h4 class="ws-h">Moving on</h4>${autoRows(p)}<h4 class="ws-h">Sounds</h4>${sndRows(p)}`,el=>el.addEventListener('click',e=>{if(autoClick(p,e,el)){saveWS();return}const sl=e.target.closest('[data-silent]');if(sl)return toggleSilent(sl);const r=e.target.closest('[data-snd]');if(!r)return;toggleSnd(p,r);saveWS()}))}
+function soundSheet(p){sheet(`<h3>Workout settings</h3><p><span data-notr>${esc(p.name)}</span></p><h4 class="ws-h">Moving on</h4>${autoRows(p)}<h4 class="ws-h">Check-in</h4>${ciRows(p)}<h4 class="ws-h">Sounds</h4>${sndRows(p)}`,el=>el.addEventListener('click',e=>{if(ciClick(p,e,el)){saveWS();return}if(autoClick(p,e,el)){saveWS();return}const sl=e.target.closest('[data-silent]');if(sl)return toggleSilent(sl);const r=e.target.closest('[data-snd]');if(!r)return;toggleSnd(p,r);saveWS()}))}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 async function lockWake(){try{if('wakeLock'in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function buildSteps(plan){const st=[],its=plan.items;
@@ -2089,7 +2100,7 @@ function stopPlayer(){mediaChannel(false);try{if(NT.sub)ntSync([])}catch(_){}cle
 function finishWorkout(){const now=Date.now(),plan=P.plan;const ws0=P.workStartAt||P.startAt,we=P.workEndAt||now;
   const dur=Math.round((we-ws0)/1000),stretch=Math.max(0,Math.round((now-P.startAt)/1000)-dur);
   const sess={id:uid(),planId:plan.id,at:P.realStart||P.startAt,...(P.pausedMs>1000?{paused:Math.round(P.pausedMs/1000)}:{}),dur,sets:P.done,...(stretch>5?{stretch}:{}),log:P.log};ws.sessions.push(sess);rememberWeights(sess,plan);saveWS();Api.event('workout_complete',{planId:plan.id,dur});stopPlayer();
-  beep(784,.15);setTimeout(()=>beep(1046,.3),160);buzz([100,60,100,60,250]);renderSummary(sess,plan);show('s-summary')}
+  beep(784,.15);setTimeout(()=>beep(1046,.3),160);buzz([100,60,100,60,250]);renderSummary(sess,plan);show('s-summary');maybeCheckIn(plan)}
 
 /* ================= CUSTOM EXERCISES ================= */
 Object.assign(EQN,{band:'Band',machine:'Machine',other:'Other'});
@@ -2190,8 +2201,10 @@ const muscleChips=(m)=>`<div class="chips mchips">${(m||[]).map((x,i)=>`<span cl
 function musclePanel(m){return`<div class="mpanel">${muscleMap(m)}<div class="mp-t"><div class="eyebrow">${t('Muscles worked')}</div>${muscleChips(m)}<div class="mp-key"><span><i class="k1"></i>${t('Main')}</span><span><i class="k2"></i>${t('Also works')}</span></div></div></div>`}
 
 /* ================= VERSION & WHAT'S NEW ================= */
-const APP_VERSION='2.9.2';
+const APP_VERSION='2.10.0';
 const CHANGELOG=[
+ {v:'2.10.0',d:'2026-12-16',en:['Reps and time no longer go up automatically — your plan stays exactly as you set it','Every few workouts (3 by default, change it per plan in Workout settings) the app asks if you want to adjust the plan','New Adjust plan screen: add or remove reps or time for all exercises at once, or one by one — also in the plan’s ⋯ menu'],
+  he:['מספר החזרות והזמן כבר לא עולים אוטומטית — התוכנית נשארת בדיוק כמו שהגדרתם','כל כמה אימונים (3 כברירת מחדל, אפשר לשנות לכל תוכנית בהגדרות האימון) האפליקציה שואלת אם רוצים להתאים את התוכנית','מסך חדש להתאמת התוכנית: הוספה או הורדה של חזרות או זמן לכל התרגילים בבת אחת, או לכל אחד בנפרד — גם בתפריט ⋯ של התוכנית']},
  {v:'2.9.2',d:'2026-12-10',en:['iPhone: workout sounds now play as short audio clips, the way video sound plays, so they are heard even when the phone is on silent'],
   he:['אייפון: צלילי האימון מושמעים עכשיו כקטעי שמע קצרים, כמו צליל של וידאו, כך שהם נשמעים גם כשהטלפון במצב שקט']},
  {v:'2.9.1',d:'2026-12-08',en:['Bird Dog animation fixed: on all fours, the opposite arm and leg extend level with the back and hold, then the other side'],
@@ -2445,10 +2458,10 @@ function suggestFor(it,beforeAt){const ex=EXM[it.exId];const h=exHistory(it.exId
   const s={reps:it.reps,secs:it.secs,weight:it.weight||0,last:null,why:null};if(!h)return s;s.last=h;
   const sets=h.sets;
   if(it.time&&ex&&ex.warm){s.why=null;return s}
-  if(it.time){const mx=Math.max(...sets.map(x=>x.secs||0)),ok=sets.every(x=>(x.secs||0)>=it.secs);s.secs=ok?Math.min(600,Math.max(it.secs,mx)+5):it.secs;s.why=ok?'up':'same';return s}
+  if(it.time){s.why=null;return s}   // reps and time are never raised automatically — the plan check-in asks instead
   const w=Math.max(...sets.map(x=>x.weight||0)),minR=Math.min(...sets.map(x=>x.reps||0)),avgR=sets.reduce((a,x)=>a+(x.reps||0),0)/sets.length;
   if(w>0){const inc=wInc(ex);s.weight=w;if(minR>=it.reps){s.weight=r1kg(w+inc);s.why='up'}else if(avgR<it.reps*0.7){s.weight=r1kg(Math.max(0,w-inc));s.why='down'}else s.why='same'}
-  else if(minR>=it.reps){s.reps=Math.min(it.reps+10,Math.max(it.reps,minR)+1);s.why='up'}else s.why='same';
+  else s.why=null;
   return s}
 const setTxt=x=>x.secs&&!x.reps?fmt(x.secs):`${x.reps}${x.weight?` × ${x.weight} kg`:''}`;
 const e1rm=x=>x.weight?x.weight*(1+Math.min(x.reps||0,15)/30):0;
@@ -2504,8 +2517,35 @@ function summaryLogEdit(cur,plan,btn){const[ix,k,d]=btn.dataset.se.split(':');co
   rememberWeights(cur,plan);saveWS();const y=window.scrollY;renderSummary(cur,plan);window.scrollTo(0,y)}
 function rememberWeights(sess,plan){const p=ws.plans.find(x=>x.id===plan.id);if(!p||!sess.log)return;
   p.items.forEach(it=>{const ls=sess.log.filter(l=>l.exId===it.exId&&l.weight);if(ls.length)it.weight=ls[ls.length-1].weight;
-    const ex=EXM[it.exId];if(it.time&&ex&&ex.warm){const ts=sess.log.filter(l=>l.exId===it.exId&&l.secs&&!l.reps);
-      if(ts.length){const base=Math.max(...ts.map(l=>l.target||0))||it.secs,mx=Math.max(...ts.map(l=>l.secs));it.secs=Math.min(600,Math.max(base,mx))}}})}
+  })}
+
+/* ---- Plan check-in: every N workouts ask whether to change reps / time ---- */
+const checkEvery=p=>p&&p.checkEvery!=null?p.checkEvery:3;
+const sinceCheck=p=>ws.sessions.filter(x=>x.planId===p.id&&x.at>(p.checkAt||0)).length;
+function maybeCheckIn(plan){const p=ws.plans.find(x=>x.id===plan.id);const n=checkEvery(p);if(!p||!n||sinceCheck(p)<n)return;
+  setTimeout(()=>{sheet(`<div class="ci-ic">📈</div><h3>How did that feel?</h3><p><span>${t("You've done this plan {n} times since your last check-in.",{n:sinceCheck(p)})}</span> <span>Want to change the reps or time?</span></p>
+    <div class="m-actions col"><button class="btn primary" data-ci="adj">Adjust plan</button><button class="btn" data-ci="keep">Keep it as it is</button></div><p class="ci-note">You can change how often this is asked in Workout settings.</p>`,(el,cl)=>{
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;p.checkAt=Date.now();p.updated=Date.now();saveWS();cl();if(b.dataset.ci==='adj')adjustSheet(p)})})},700)}
+function adjustSheet(p){const items=p.items.map(it=>({...it}));
+  const val=it=>it.time?fmt(it.secs):t('{n} reps',{n:it.reps});
+  const row=(it,i)=>`<div class="adj-row"><div class="adj-n"><b>${esc((EXM[it.exId]||{}).n||'')}</b><small>${t('{n} sets',{n:it.sets})}</small></div>
+    <div class="adj-st"><button data-adj="${i}" data-d="-1" aria-label="less">−</button><span class="adj-v" data-notr>${val(it)}</span><button data-adj="${i}" data-d="1" aria-label="more">+</button></div></div>`;
+  const hasR=items.some(x=>!x.time),hasT=items.some(x=>x.time);
+  const body=`<h3>Adjust plan</h3><p><span data-notr>${esc(p.name)}</span> · <span>Change every exercise at once, or one by one.</span></p>
+    <div class="adj-all">${hasR?`<div><span>All rep exercises</span><div class="adj-st"><button data-all="r" data-d="-1" data-notr><bdi dir="ltr">−1</bdi></button><button data-all="r" data-d="1" data-notr><bdi dir="ltr">+1</bdi></button></div></div>`:''}
+    ${hasT?`<div><span>All timed exercises</span><div class="adj-st"><button data-all="t" data-d="-1" data-notr>${secLbl('−5')}</button><button data-all="t" data-d="1" data-notr>${secLbl('+5')}</button></div></div>`:''}</div>
+    <div class="adj-list">${items.map(row).join('')}</div>
+    <div class="m-actions"><button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="save">Save changes</button></div>`;
+  const bump=(it,d)=>{if(it.time)it.secs=Math.min(600,Math.max(5,it.secs+5*d));else it.reps=Math.min(100,Math.max(1,it.reps+d))};
+  sheet(body,(el,cl)=>{const redraw=()=>{el.querySelectorAll('.adj-v').forEach((v,i)=>v.textContent=val(items[i]))};
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-adj],[data-all],[data-a]');if(!b)return;
+      if(b.dataset.adj!=null){bump(items[+b.dataset.adj],+b.dataset.d);redraw()}
+      else if(b.dataset.all){items.forEach(it=>{if(b.dataset.all==='t'?it.time:!it.time)bump(it,+b.dataset.d)});redraw()}
+      else if(b.dataset.a==='cancel')cl();
+      else if(b.dataset.a==='save'){p.items.forEach((it,i)=>{it.reps=items[i].reps;it.secs=items[i].secs});p.checkAt=Date.now();p.updated=Date.now();saveWS();cl();toast(t('Plan updated'));if($('#s-home').classList.contains('on'))renderHome()}})})}
+const ciRows=p=>`<div class="auto-rep ci-rep"><span>Ask to adjust reps &amp; time every</span><div class="seg sm">${[[0,'Off'],[2,'2'],[3,'3'],[4,'4'],[5,'5']].map(([n,l])=>`<button data-cie="${n}" class="${checkEvery(p)===n?'on':''}">${l}</button>`).join('')}</div></div><small class="ci-sub">workouts</small>`;
+function ciClick(p,e,root){const b=e.target.closest('[data-cie]');if(!b)return false;p.checkEvery=+b.dataset.cie;if(p.checkAt==null)p.checkAt=Date.now();
+  root.querySelectorAll('[data-cie]').forEach(x=>x.classList.toggle('on',x===b));return true}
 
 /* ---- Progress page ---- */
 function openProgress(){show('s-progress');renderProgress()}
