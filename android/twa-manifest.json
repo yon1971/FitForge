@@ -1,0 +1,42 @@
+{
+  "packageId": "com.yon1971.fitforge",
+  "host": "fitforge-app-rygc.onrender.com",
+  "name": "FitForge",
+  "launcherName": "FitForge",
+  "display": "standalone",
+  "themeColor": "#0D0F13",
+  "themeColorDark": "#0D0F13",
+  "navigationColor": "#0D0F13",
+  "navigationColorDark": "#0D0F13",
+  "navigationDividerColor": "#0D0F13",
+  "navigationDividerColorDark": "#0D0F13",
+  "backgroundColor": "#0D0F13",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://fitforge-app-rygc.onrender.com/icon-512.png",
+  "maskableIconUrl": "https://fitforge-app-rygc.onrender.com/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./fitforge-upload.keystore",
+    "alias": "fitforge"
+  },
+  "appVersionCode": 21000,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://fitforge-app-rygc.onrender.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://fitforge-app-rygc.onrender.com/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": []
+}

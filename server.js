@@ -683,6 +683,12 @@ app.delete('/api/me', wrap(auth), wrap(async (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.set('Service-Worker-Allowed', '/'); res.sendFile(path.join(__dirname, 'public', 'sw.js')); });
+// Android app (Trusted Web Activity): proves the app and this site belong together, so it opens without an address bar.
+// Fingerprints of the signing keys; set ANDROID_CERT_SHA256 (comma-separated) to add more, e.g. the Google Play app-signing key.
+const ANDROID_CERTS = ['20:D1:AD:1F:16:C5:07:05:2A:6A:62:2E:A3:2E:10:23:1B:27:F6:F7:63:9C:6C:EC:26:E4:6D:53:9E:C4:67:34',
+  ...(process.env.ANDROID_CERT_SHA256 || '').split(',').map(x => x.trim()).filter(Boolean)];
+app.get('/.well-known/assetlinks.json', (req, res) => res.json([{ relation: ['delegate_permission/common.handle_all_urls'],
+  target: { namespace: 'android_app', package_name: 'com.yon1971.fitforge', sha256_cert_fingerprints: ANDROID_CERTS } }]));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '5m' }));
 app.get('/privacy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'privacy.html')));
 app.get('/terms', (req, res) => res.sendFile(path.join(__dirname, 'public', 'terms.html')));
