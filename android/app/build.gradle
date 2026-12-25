@@ -67,7 +67,7 @@ android {
         resValue "string", "launcherName", twaManifest.launcherName
 
         // The URL that will be used when launching the TWA from the Android Launcher
-        def launchUrl = "https://" + twaManifest.hostName + twaManifest.launchUrl + "?app=android&av=" + (System.getenv("VERSION_CODE") ?: "21000")
+        def launchUrl = "https://" + twaManifest.hostName + twaManifest.launchUrl + "?fa=" + (System.getenv("VERSION_CODE") ?: "21000")
         resValue "string", "launchUrl", launchUrl
 
         

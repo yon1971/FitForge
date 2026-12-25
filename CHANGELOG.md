@@ -12,7 +12,7 @@ The version lives in two places that must match:
 When they differ, a phone that still has the old page open shows an "update available" bar.
 
 ## 2.11.0 — 2026-12-25
-- Android app updates: each GitHub build also publishes `public/android/FitForge.apk` and `public/android/latest.json` (committed by the workflow). The app launches with `?app=android&av=<versionCode>` (stored as `ff_app_av`; the first build, which sends nothing, is recognised by its `android-app://` referrer as 21002). When `latest.json` is newer, a bar offers the download; ✕ skips that version.
+- Android app updates: each GitHub build also publishes `public/android/FitForge.apk` and `public/android/latest.json` (committed by the workflow). The app launches with `?fa=<versionCode>` (stored as `ff_app_av`; the first build, which sends nothing, is recognised by its `android-app://` referrer as 21002). When `latest.json` is newer, a bar offers the download; ✕ skips that version.
 - "Get the Android app" in the account menu on Android browsers.
 
 ## 2.10.0 — 2026-12-16

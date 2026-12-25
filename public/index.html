@@ -2263,7 +2263,7 @@ function checkVersion(serverV){renderVer();if(serverV&&serverV!==APP_VERSION&&!w
 const APK_URL='/android/FitForge.apk';
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
 (function(){try{const q=new URLSearchParams(location.search);
-  if(q.get('app')==='android'){LS.set('ff_app_av',+q.get('av')||0);q.delete('app');q.delete('av');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}
+  if(q.get('fa')){LS.set('ff_app_av',+q.get('fa')||21000);q.delete('fa');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}
   else if(!LS.get('ff_app_av')&&document.referrer.startsWith('android-app://com.yon1971.fitforge'))LS.set('ff_app_av',21002)}catch(e){}})();   // 21002 = the first build, which sends no version
 const inAndroidApp=()=>!!LS.get('ff_app_av');
 function checkAppUpdate(){if(!inAndroidApp())return;fetch('/android/latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{

@@ -10,8 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - name: Signing key
         env:
@@ -33,16 +34,6 @@ jobs:
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk ../dist/FitForge-$VERSION_NAME.apk
           cp app/build/outputs/bundle/release/app-release.aab ../dist/FitForge-$VERSION_NAME.aab
-      - name: Publish the APK on the website (in-app update)
-        run: |
-          mkdir -p public/android
-          cp dist/FitForge-$VERSION_NAME.apk public/android/FitForge.apk
-          echo "{\"versionCode\":$VERSION_CODE,\"versionName\":\"$VERSION_NAME\",\"date\":\"$(date -u +%F)\"}" > public/android/latest.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add public/android
-          git commit -m "Android app build $VERSION_CODE ($VERSION_NAME)"
-          git pull --rebase origin main && git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         with: { name: FitForge-android, path: dist/* }
       - uses: softprops/action-gh-release@v2
@@ -54,3 +45,13 @@ jobs:
             The `.aab` file is for uploading to Google Play.
           files: dist/*
           make_latest: true
+      - name: Publish the APK on the website (in-app update)
+        run: |
+          mkdir -p public/android
+          cp dist/FitForge-$VERSION_NAME.apk public/android/FitForge.apk
+          echo "{\"versionCode\":$VERSION_CODE,\"versionName\":\"$VERSION_NAME\",\"date\":\"$(date -u +%F)\"}" > public/android/latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add public/android
+          git commit -m "Android app build $VERSION_CODE ($VERSION_NAME)"
+          for n in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
