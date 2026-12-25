@@ -50,6 +50,7 @@ jobs:
           mkdir -p public/android
           cp dist/FitForge-$VERSION_NAME.apk public/android/FitForge.apk
           echo "{\"versionCode\":$VERSION_CODE,\"versionName\":\"$VERSION_NAME\",\"date\":\"$(date -u +%F)\"}" > public/android/latest.json
+          git config core.fileMode false
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git add -f public/android
@@ -57,7 +58,7 @@ jobs:
           git commit -m "Android app build $VERSION_CODE ($VERSION_NAME)"
           ok=0
           for n in 1 2 3; do
-            if OUT=$(git pull --rebase origin main 2>&1 && git push origin HEAD:main 2>&1); then ok=1; break; fi
+            if OUT=$(git pull --rebase --autostash origin main 2>&1 && git push origin HEAD:main 2>&1); then ok=1; break; fi
             echo "$OUT"; sleep 5
           done
           if [ $ok = 0 ]; then echo "::error::Publishing the APK to the site failed: $(echo "$OUT" | tail -5 | tr '\n' ' ')"; exit 1; fi
