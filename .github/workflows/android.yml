@@ -33,6 +33,16 @@ jobs:
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk ../dist/FitForge-$VERSION_NAME.apk
           cp app/build/outputs/bundle/release/app-release.aab ../dist/FitForge-$VERSION_NAME.aab
+      - name: Publish the APK on the website (in-app update)
+        run: |
+          mkdir -p public/android
+          cp dist/FitForge-$VERSION_NAME.apk public/android/FitForge.apk
+          echo "{\"versionCode\":$VERSION_CODE,\"versionName\":\"$VERSION_NAME\",\"date\":\"$(date -u +%F)\"}" > public/android/latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add public/android
+          git commit -m "Android app build $VERSION_CODE ($VERSION_NAME)"
+          git pull --rebase origin main && git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         with: { name: FitForge-android, path: dist/* }
       - uses: softprops/action-gh-release@v2
